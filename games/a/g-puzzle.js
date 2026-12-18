@@ -1,4 +1,4 @@
-/* Picture puzzle from our sand paintings: drag each piece to its place; it snaps when close. 2x2 -> 2x3 -> 3x3 -> 3x4. */
+/* Picture puzzle from our sand paintings: drag each piece to its place (or tap a piece, then tap its spot); it snaps when close. 2x2 -> 2x3 -> 3x3 -> 3x4. */
 (function () {
   'use strict';
   var C = SB.cfg, stage = document.getElementById('stage'), dock = document.getElementById('dock'), LV = [[2, 2], [2, 3], [3, 3], [3, 4]], lv = 0, pic, pi = 0, placed = 0, total;
@@ -29,13 +29,28 @@
       var ox = e.clientX - parseFloat(el.style.left), oy = e.clientY - parseFloat(el.style.top);
       function mv(ev) { el.style.left = (ev.clientX - ox) + 'px'; el.style.top = (ev.clientY - oy) + 'px'; }
       el.addEventListener('pointermove', mv);
-      el.addEventListener('pointerup', function () { el.removeEventListener('pointermove', mv); el.style.transform = '';
+      var sx = e.clientX, sy = e.clientY;
+      el.addEventListener('pointerup', function (ev) { el.removeEventListener('pointermove', mv); el.style.transform = '';
+        if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 10) { select(el, gx, gy); return; }   // a tap, not a drag: select it (tap-to-place, WCAG 2.5.7)
+        check(el, gx, gy); }, { once: true });
+      e.preventDefault(); });
+  }
+  var sel = null;
+  function select(el, gx, gy) { if (sel) sel.el.style.outline = ''; sel = { el: el, gx: gx, gy: gy }; el.style.outline = '4px solid #FFCB2E'; el.style.zIndex = 99; }
+  board.addEventListener('pointerdown', function (e) {
+    if (!sel || e.target.classList.contains('pz') && !e.target.dataset.ok) return;
+    var r = board.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, el = sel.el, pw = parseFloat(el.style.width), ph = parseFloat(el.style.height);
+    el.style.outline = ''; var s = sel; sel = null;
+    if (x >= s.gx && x <= s.gx + pw && y >= s.gy && y <= s.gy + ph) { el.style.left = s.gx + 'px'; el.style.top = s.gy + 'px'; }
+    else { el.style.left = (x - pw / 2) + 'px'; el.style.top = (y - ph / 2) + 'px'; }
+    check(el, s.gx, s.gy);
+  });
+  function check(el, gx, gy) {
         var dx = parseFloat(el.style.left) - gx, dy = parseFloat(el.style.top) - gy, tol = Math.max(30, parseFloat(el.style.width) * 0.3);
         if (Math.abs(dx) < tol && Math.abs(dy) < tol) { el.style.left = gx + 'px'; el.style.top = gy + 'px'; el.style.zIndex = 1; el.style.boxShadow = 'none'; el.dataset.ok = 1; el.style.cursor = 'default';
           var a = SB.at(el); SB.stars(a[0], a[1], 5); SB.sfx.chime(); placed++;
           if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 500); }
-        } else SB.sfx.oops(); }, { once: true });
-      e.preventDefault(); });
+        } else SB.sfx.oops();
   }
   addEventListener('resize', function () { clearTimeout(build.t); build.t = setTimeout(build, 300); });
   build();

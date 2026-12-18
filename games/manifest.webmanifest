@@ -1,0 +1,117 @@
+{
+ "name": "Sandbow Color Games",
+ "short_name": "Sandbow Games",
+ "id": "/games/",
+ "start_url": "/games/",
+ "scope": "/games/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#FFF8EC",
+ "theme_color": "#FCEFD6",
+ "lang": "en",
+ "dir": "ltr",
+ "description": "Ten free color games for kids aged 2-6, made from real sand paintings. No ads, no sign-up, no cookies, no personal data. Works offline.",
+ "categories": [
+  "kids",
+  "education",
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "/games/a/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/games/a/icon-192-maskable.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/games/a/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/games/a/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/games/a/ka-sand.jpg",
+   "sizes": "1200x630",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Sand painting"
+  },
+  {
+   "src": "/games/a/ka-dressup.jpg",
+   "sizes": "1200x630",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Dress up & decorate"
+  },
+  {
+   "src": "/games/a/ka-bubbles.jpg",
+   "sizes": "1200x630",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Color bubble pop"
+  },
+  {
+   "src": "/games/a/ka-puzzle.jpg",
+   "sizes": "1200x630",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Picture puzzle"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Sand painting",
+   "url": "/games/sand-painting/",
+   "icons": [
+    {
+     "src": "/games/a/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Color bubble pop",
+   "url": "/games/bubble-pop/",
+   "icons": [
+    {
+     "src": "/games/a/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Color mixing",
+   "url": "/games/color-mixing/",
+   "icons": [
+    {
+     "src": "/games/a/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Picture puzzle",
+   "url": "/games/puzzle/",
+   "icons": [
+    {
+     "src": "/games/a/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

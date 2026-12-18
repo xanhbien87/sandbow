@@ -112,10 +112,10 @@
 
   /* ---------------- win screen + parent gate ---------------- */
   SB.win = function (o) {
-    o = o || {}; SB.track('win', 5); SB.sfx.win(); SB.confetti(); setTimeout(function () { SB.confetti(innerWidth * 0.25, innerHeight * 0.4, 30); SB.confetti(innerWidth * 0.75, innerHeight * 0.4, 30); }, 350);
+    o = o || {}; SB.track('win', 5); try { SB.portal.stop(); } catch (e) {} SB.sfx.win(); SB.confetti(); setTimeout(function () { SB.confetti(innerWidth * 0.25, innerHeight * 0.4, 30); SB.confetti(innerWidth * 0.75, innerHeight * 0.4, 30); }, 350);
     var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); w.querySelector('.big').textContent = o.emoji || '🎉';
-    w.querySelector('.again').onclick = function () { SB.track('again', 3); w.classList.remove('on'); (o.again || function () {})(); };
-    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); w.classList.remove('on'); o.next(); };
+    w.querySelector('.again').onclick = function () { SB.track('again', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} (o.again || function () {})(); };
+    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} o.next(); };
     var gl = w.querySelector('.gate'); gl.style.display = o.video ? '' : 'none'; SB.gateTo = o.video;
     w.classList.add('on'); SB.say(o.msg || SB.t('great'), false);
   };
@@ -152,9 +152,27 @@
       setInterval(function () { if (document.hidden) return; secs++; if (B[secs]) SB.track(B[secs]); }, 1000); }, { capture: true });
   });
 
+  /* idle nudge (Sago Mini lesson: open play + a clear next step): after 8 s without a touch, repeat the current hint
+     (bubble pulse + spoken), at most 3 times until the child touches again. Never while the win card is up. */
+  document.addEventListener('DOMContentLoaded', function () {
+    var last = Date.now(), n = 0;
+    document.addEventListener('pointerdown', function () { last = Date.now(); n = 0; }, { capture: true });
+    setInterval(function () {
+      if (document.hidden || n >= 3 || Date.now() - last < 8000) return;
+      var w = document.getElementById('win'), b = document.getElementById('bubble');
+      if (!b || (w && w.classList.contains('on'))) return;
+      n++; last = Date.now(); SB.bubble(b.textContent); if (SB.say && b.textContent) SB.say(b.textContent);
+    }, 1000);
+  });
+  /* portals: no-op adapter by default; a portal build swaps in window.SBPortal with its SDK calls */
+  SB.portal = window.SBPortal || { ready: function () {}, start: function () {}, stop: function () {}, brk: function () { return Promise.resolve(); } };
+  document.addEventListener('DOMContentLoaded', function () { try { SB.portal.ready(); } catch (e) {} });
+
   /* ---------------- helpers for games ---------------- */
+  /* colour-blind help: every colour also has its own shape (Game Accessibility Guidelines; never colour alone) */
+  SB.SYM = { red: '♥', orange: '◆', yellow: '★', green: '▲', lightblue: '≈', blue: '●', purple: '♣', pink: '✿', brown: '■', black: '✚', white: '○', grey: '▼' };
   SB.swatch = function (k, onPick, size) {
-    var b = document.createElement('button'), c = SB.color(k); b.className = 'sw'; b.type = 'button'; b.setAttribute('aria-label', c.name);
+    var b = document.createElement('button'), c = SB.color(k); b.className = 'sw'; b.type = 'button'; b.setAttribute('aria-label', c.name); if (SB.SYM[k]) b.setAttribute('data-sym', SB.SYM[k]);
     if (C.swatch && C.swatch[k]) b.style.backgroundImage = 'url(' + C.assets + C.swatch[k] + ')'; else b.style.background = c.hex;
     if (size) { b.style.width = b.style.height = size + 'px'; }
     b.onclick = function () { onPick(k, b); }; return b;

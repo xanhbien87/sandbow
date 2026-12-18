@@ -15,10 +15,10 @@ YouTube channel: https://www.youtube.com/@Sandbow
 - [Learn colors one by one](https://sandbowkids.com/learn-colors/): every moment each sand color is poured, with video timestamps
 
 ## Videos
-- [Christmas Tree sand painting](https://sandbowkids.com/videos/christmas-tree-sand-painting/): 8 colors (black, red, blue, light green, brown, pink, green, orange), 3:07
-- [Prince and Princess sand painting](https://sandbowkids.com/videos/prince-and-princess-sand-painting/): 8 colors (black, brown, yellow, blue, red, green, silver, purple), 3:30
+- [Christmas Tree sand painting](https://sandbowkids.com/videos/christmas-tree-sand-painting/): 9 colors (black, red, blue, light green, brown, pink, green, orange, yellow), 3:07
+- [Prince and Princess sand painting](https://sandbowkids.com/videos/prince-and-princess-sand-painting/): 11 colors (black, brown, yellow, blue, red, green, silver, purple, pink, peach, orange), 3:30
 - [Reindeer sand painting](https://sandbowkids.com/videos/reindeer-sand-painting/): 6 colors (black, white, peach, red, brown, green), 3:20
-- [Gingerbread Man sand painting](https://sandbowkids.com/videos/gingerbread-man-sand-painting/): 8 colors (black, pink, red, blue, green, yellow, orange, white), 3:21
+- [Gingerbread Man sand painting](https://sandbowkids.com/videos/gingerbread-man-sand-painting/): 10 colors (black, pink, red, blue, green, yellow, orange, white, brown, peach), 3:21
 - [Snowman sand painting](https://sandbowkids.com/videos/snowman-sand-painting/): 7 colors (black, red, orange, blue, green, light green, white), 2:38
 - [Santa Claus sand painting](https://sandbowkids.com/videos/santa-claus-sand-painting/): 5 colors (black, red, white, yellow, peach), 2:38
 - [Santa and Presents sand painting](https://sandbowkids.com/videos/santa-and-presents-sand-painting/): 8 colors (black, pink, green, silver, red, white, peach, yellow), 2:54
@@ -35,9 +35,9 @@ YouTube channel: https://www.youtube.com/@Sandbow
 - [Bold Line Coloring Pages for Toddlers (Free PDF)](https://sandbowkids.com/blog/bold-line-coloring-pages-for-toddlers/): Free bold line coloring pages for toddlers: thick outlines, big spaces, Letter and A4 PDF. Why bold lines help small hands and how to use them.
 - [Christmas Crafts for Toddlers Age 2–3 (Simple and Calm)](https://sandbowkids.com/blog/christmas-crafts-for-toddlers-age-2-3/): Simple Christmas crafts for 2 and 3 year olds: sand art tree, sticker ornaments, a snowman coloring page and a color hunt. Low mess, short and calm.
 
-## Free color games for kids (no ads, nothing collected)
+## Free color games for kids (no ads, no cookies, no personal data)
 
-Ten free HTML5 browser games for children aged 2-6, made by Sandbow from real sand paintings. Phones, tablets and computers; no ads, no sign-up, no download, no cookies, no data collected. Each game can be embedded (iframe / oEmbed) by teachers.
+Ten free HTML5 browser games for children aged 2-6, made by Sandbow from real sand paintings. Phones, tablets and computers; no ads, no sign-up, no download, no cookies, no personal data (anonymous page counts only). Each game can be embedded (iframe / oEmbed) by teachers.
 
 - [Sand painting](https://sandbowkids.com/games/sand-painting/): Make a sand painting online: pick a picture, tap a shape and pour colored sand. Free for kids 2–6, no ads, no download. Practices: naming 12 colors; tapping inside a shape (early fine-motor control); choosing colors and finishing a picture. One round: about 3–8 minutes. Embed: https://sandbowkids.com/games/embed/sand-painting/
 - [Sand cutting](https://sandbowkids.com/games/sand-cutting/): Cut a block of colorful sand with one swipe and hear each color's name. A calm, satisfying sand game for kids 2–6. No ads. Practices: color names, one slice at a time; a big top-to-bottom swipe (arm and hand control); calm focus, cause and effect. One round: about 2–5 minutes. Embed: https://sandbowkids.com/games/embed/sand-cutting/
