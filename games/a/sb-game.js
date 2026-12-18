@@ -99,7 +99,7 @@
     if (!SB.sound) return; try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
       speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {}
   };
-  SB.bubble = function (txt) { var b = document.getElementById('bubble'); if (!b) return; b.textContent = txt; b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
+  SB.bubble = function (txt) { var b = document.getElementById('bubble'); if (!b) return; if (b.textContent !== txt) { b.textContent = txt; var lr = document.getElementById('sr'); if (lr) lr.textContent = txt; } b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
 
   /* ---------------- effects ---------------- */
   var fx = document.createElement('div'); fx.className = 'fx'; fx.setAttribute('aria-hidden', 'true');
@@ -127,8 +127,8 @@
     var ns = w.querySelector('.newst'); if (ns) { ns.innerHTML = ''; SB.award(o).forEach(function (id, i) { var im = document.createElement('img'); im.alt = ''; im.width = im.height = 64;
       im.src = C.assets + (id.charAt(0) === 'g' ? 'tile-' + id.slice(2) + '.webp' : id.slice(2) + '-card.webp'); im.style.animationDelay = (0.6 + i * 0.25) + 's'; ns.appendChild(im); });
       if (ns.children.length) { var lb = document.createElement('b'); lb.textContent = SB.t('newSticker'); ns.insertBefore(lb, ns.firstChild); setTimeout(function () { SB.sfx.sparkle(); SB.haptic(15); }, 700); } }
-    w.querySelector('.again').onclick = function () { SB.track('again', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} (o.again || function () {})(); };
-    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} o.next(); };
+    w.querySelector('.again').onclick = function () { SB.track('again', 3); SB.modal(w, false); try { SB.portal.start(); } catch (e) {} (o.again || function () {})(); };
+    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); SB.modal(w, false); try { SB.portal.start(); } catch (e) {} o.next(); };
     var gl = w.querySelector('.gate'); gl.style.display = o.video ? '' : 'none'; SB.gateTo = o.video;
     var st = w.querySelector('.stars'); if (st) { st.innerHTML = ''; ['⭐', '🌟', '⭐'].forEach(function (c, i) { var e = document.createElement('i'); e.textContent = c; st.appendChild(e);
       setTimeout(function () { if (SB.sound && ac) tone(1318.5 * Math.pow(1.26, i), ac.currentTime, 0.25, 'sine', 0.1); }, 250 * i + 200); }); }
@@ -138,7 +138,15 @@
         var sp = document.createElement('span'); sp.textContent = g.name; b.appendChild(sp);
         b.onclick = function () { SB.track('pick', 3); SB.sfx.whoosh(); setTimeout(function () { location.href = g.url; }, 180); }; pk.appendChild(b); });
       pk.parentNode.querySelector('.picks-t').style.display = ''; }
-    w.classList.add('on'); SB.say(o.msg || SB.t('great'), false);
+    SB.modal(w, true, function () { w.querySelector('.again').click(); }); SB.say(o.msg || SB.t('great'), false);
+  };
+  var lastFocus = null, escFn = null;
+  SB.modal = function (w, open, onEsc) {
+    var others = [].slice.call(document.querySelectorAll('body > *:not(script), main > *, .play > *')).filter(function (n) { return n !== w && !n.contains(w); });
+    others.forEach(function (n) { if (open) n.setAttribute('inert', ''); else n.removeAttribute('inert'); });
+    if (open) { lastFocus = document.activeElement; w.classList.add('on'); escFn = function (e) { if (e.key === 'Escape') { e.preventDefault(); onEsc && onEsc(); } };
+      document.addEventListener('keydown', escFn); setTimeout(function () { var a = w.querySelector('.again'); try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }, 60); }
+    else { w.classList.remove('on'); document.removeEventListener('keydown', escFn); if (lastFocus && document.contains(lastFocus)) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   };
   /* sticker book (dieu-phoi 18/12): ONLY sticker ids on this device (browser storage key "sbg-stickers"), no player id, no time,
      never sent. Off unless the build sets C.book (after /privacy/ says so); always off in embeds and portal builds. */
@@ -153,15 +161,25 @@
   };
   /* hold-to-go: a grown-up (or a determined kid) holds 1.2 s; a stray tap does nothing. Used for "home" on the play screen. */
   SB.hold = function (el, ms, go) {
-    var tm = null, t0 = 0, raf = null;
-    function tickp() { el.style.setProperty('--p', Math.min(100, (performance.now() - t0) / ms * 100) + '%'); raf = requestAnimationFrame(tickp); }
-    el.addEventListener('pointerdown', function (e) { e.preventDefault(); t0 = performance.now(); tickp(); SB.haptic(8); tm = setTimeout(function () { cancelAnimationFrame(raf); SB.sfx.whoosh(); go(); }, ms); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(tm); cancelAnimationFrame(raf); el.style.setProperty('--p', '0%'); }); });
+    /* hold-to-go: a stray tap does nothing. Progress fills while held; it FIRES ON RELEASE after a full hold, because only the release
+       (pointerup / keyup) is a user activation: browsers then allow window.open (a timer after 1.2 s would be blocked on phones). */
+    var t0 = 0, raf = null, armed = false;
+    function tickp() { var p = Math.min(100, (performance.now() - t0) / ms * 100); el.style.setProperty('--p', p + '%');
+      if (p >= 100 && !armed) { armed = true; el.classList.add('ready'); SB.haptic(15); try { SB.sfx.tap(); } catch (e) {} } if (p < 100) raf = requestAnimationFrame(tickp); }
+    function start() { t0 = performance.now(); armed = false; cancelAnimationFrame(raf); tickp(); SB.haptic(8); }
+    function stop(fire) { cancelAnimationFrame(raf); var ok = fire && t0 && performance.now() - t0 >= ms; t0 = 0; armed = false; el.classList.remove('ready'); el.style.setProperty('--p', '0%'); if (ok) { SB.sfx.whoosh(); go(); } }
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); start(); });
+    el.addEventListener('pointerup', function () { stop(true); });
+    ['pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { stop(false); }); });
     el.addEventListener('click', function (e) { e.preventDefault(); });
+    var kd = false;   /* WCAG 2.1.1: hold Enter or Space, then let go */
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!kd) { kd = true; start(); } } });
+    el.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') { kd = false; stop(true); } });
   };
+  SB.open = function (u) { var w = null; try { w = window.open(u, '_blank', 'noopener'); } catch (e) {} if (!w) location.href = u; };   /* popup blocked -> same tab */
   document.addEventListener('DOMContentLoaded', function () {
     [].forEach.call(document.querySelectorAll('[data-hold]'), function (el) { SB.hold(el, 1200, function () { var u = el.getAttribute('data-hold');
-      if (/^https?:/.test(u)) window.open(u, '_blank', 'noopener'); else location.href = u; }); });
+      if (/^https?:/.test(u)) SB.open(u); else location.href = u; }); });
     /* app-like: fullscreen toggle where the browser allows it (Android/desktop; iOS Safari has none) */
     var bar = document.querySelector('.gt'), mb = document.getElementById('musicBtn');
     if (bar && mb && document.fullscreenEnabled && !C.embed && !C.portal) { var fb = document.createElement('button'); fb.className = 'ib'; fb.type = 'button'; fb.setAttribute('aria-label', 'Full screen'); fb.textContent = '⛶';
@@ -169,11 +187,11 @@
     /* every kid button gives a tiny haptic tick */
     document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.kb,.sw,.pics button,.ib,.picks button')) SB.haptic(8); }, { capture: true });
   });
-  function gate() {
-    var b = document.getElementById('gateBtn'); if (!b) return; var tm = null, bar = b.querySelector('i');
-    function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); var u = SB.gateTo; if (!/^https?:/.test(u) && C.embed) u = location.origin + u; if (C.embed || /^https?:/.test(u)) window.open(u, '_blank', 'noopener'); else location.href = u; } }, 2000); }
-    function up() { clearTimeout(tm); bar.style.transition = 'none'; bar.style.width = '0'; }
-    b.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, up); });
+  function gate() {   /* grown-up gate on the win card: same hold-then-release control (2 s) */
+    var b = document.getElementById('gateBtn'); if (!b) return; var bar = b.querySelector('i');
+    b.style.setProperty('--p', '0%'); if (bar) bar.style.width = 'var(--p)';
+    SB.hold(b, 2000, function () { if (!SB.gateTo) return; SB.track('video'); var u = SB.gateTo; if (!/^https?:/.test(u) && C.embed) u = location.origin + u;
+      if (C.embed || /^https?:/.test(u)) SB.open(u); else location.href = u; });
   }
 
   /* ---------------- toggles + first-tap audio unlock ---------------- */
@@ -183,7 +201,8 @@
     if (s) s.onclick = function () { SB.sound = !SB.sound; s.setAttribute('aria-pressed', SB.sound); if (!SB.sound) { SB.track('sound_off'); try { speechSynthesis.cancel(); } catch (e) {} } };
     var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = SB.unlocked = true; ctx(); SB.music.start();
       var bb = document.getElementById('bubble'); if (bb && bb.textContent) setTimeout(function () { SB.say(bb.textContent, false); }, 150); }, { capture: true });
-    var bub = document.getElementById('bubble'); if (bub) bub.addEventListener('click', function () { if (bub.textContent) SB.say(bub.textContent, false); });
+    var bub = document.getElementById('bubble'); if (bub) { bub.addEventListener('click', function () { if (bub.textContent) SB.say(bub.textContent, false); });
+      bub.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bub.click(); } }); }
     gate();
   });
 

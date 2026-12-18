@@ -9,12 +9,19 @@
     var t = e.target.closest && e.target.closest('.tile,.pick,.watch a,.watch button,.tabbar a');
     if (!t) return; blip(t.classList.contains('pick') ? 523 : 660 + Math.random() * 300); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
   }, { capture: true });
+  /* hold 1.2 s then let go (release = user activation, so the new tab is allowed on phones); keyboard: hold Enter/Space */
   [].forEach.call(document.querySelectorAll('[data-hold]'), function (el) {
-    var tm = null, t0 = 0, raf = null;
-    function tick() { el.style.setProperty('--p', Math.min(100, (performance.now() - t0) / 1200 * 100) + '%'); raf = requestAnimationFrame(tick); }
-    el.addEventListener('pointerdown', function (e) { e.preventDefault(); t0 = performance.now(); tick(); tm = setTimeout(function () { cancelAnimationFrame(raf);
-      var u = el.getAttribute('data-hold'); if (/^https?:/.test(u)) window.open(u, '_blank', 'noopener'); else location.href = u; }, 1200); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(tm); cancelAnimationFrame(raf); el.style.setProperty('--p', '0%'); }); });
+    var t0 = 0, raf = null, MS = 1200;
+    function tick() { var p = Math.min(100, (performance.now() - t0) / MS * 100); el.style.setProperty('--p', p + '%'); el.classList.toggle('ready', p >= 100); if (p < 100) raf = requestAnimationFrame(tick); }
+    function start() { t0 = performance.now(); cancelAnimationFrame(raf); tick(); }
+    function stop(fire) { cancelAnimationFrame(raf); var ok = fire && t0 && performance.now() - t0 >= MS; t0 = 0; el.classList.remove('ready'); el.style.setProperty('--p', '0%');
+      if (!ok) return; var u = el.getAttribute('data-hold'), w = null; if (/^https?:/.test(u)) { try { w = window.open(u, '_blank', 'noopener'); } catch (x) {} if (!w) location.href = u; } else location.href = u; }
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); start(); });
+    el.addEventListener('pointerup', function () { stop(true); });
+    ['pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { stop(false); }); });
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+    var kd = false; el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!kd) { kd = true; start(); } } });
+    el.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') { kd = false; stop(true); } });
   });
 })();
 /* sticker book (only when the build turned it on): reads sticker ids saved on this device; grown-ups can delete them */

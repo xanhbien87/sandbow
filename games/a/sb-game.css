@@ -235,3 +235,43 @@ linear-gradient(180deg,var(--sky2) 0%,var(--lav2) 45%,var(--pink2) 78%,var(--pea
 nav[aria-label="Breadcrumb"] a,.bc a{display:inline-block;padding:8px 0;min-height:24px}
 :root{--candy-w:linear-gradient(180deg,#ffffff2e 0 45%,#fff0 46%)}   /* softer gloss under white text keeps ≥4.5:1 */
 .pick .go{background:var(--candy-w),#D61F69}.kb.blue{background:var(--candy-w),#7C3AED}
+/* ===== audit pass 18/12 (independent review): WCAG 2.2 AA + kids usability ===== */
+/* 2.4.7 visible focus on every kid control (all:unset had removed it) */
+:is(.ib,.kb,.sw,.pics button,.gate button,.win .picks button,.watch a,.watch button,.tile,.pick,.tabbar a,#bubble,.st):focus-visible{outline:4px solid #6D3FE0;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+/* dress-up: selected sticker and brush mode visible on any picture (1.4.11) */
+.st.on{outline:3px dashed #fff;outline-offset:4px;box-shadow:0 0 0 6px #2E2240aa;border-radius:12px}
+.kb[aria-pressed=true]{background:var(--candy-w),#D61F69;color:#fff;box-shadow:0 6px 0 #8e0f42}
+.kb.blue{font-size:max(1.2rem,1em)}
+.newst b{color:#C2185B}
+/* 2.2.2: decorative motion stops by itself (≤3 loops); the play-area sparkles are still */
+.gt .lg img,.title-bubble::before,.pick .go,.hero .mascot,.tile .em,.win .card>.big img,.win .card>.big span{animation-iteration-count:3!important}
+.play::before,.play::after{animation:none!important}
+/* hold-to-go: no panning cancels it; a visible ring says "hold" */
+.hold,#gateBtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ib.hold{box-shadow:0 4px 0 #8b5cf633,inset 0 0 0 3px #8B5CF655}
+/* Safari ≤17 needs the prefix for the frosted bars */
+.gt,.dock,.win,.tabbar{-webkit-backdrop-filter:blur(8px)}
+/* hover lifts only where there is a real hover (no sticky lift after a tap) */
+@media (hover:none){.tile:hover,.pick:hover,.watch a:hover,.picks button:hover{transform:none}}
+/* hub tab bar = the site nav (same order, icons, colours; current = filled pill + bar) */
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);text-decoration:none;font:700 .78rem/1.1 var(--f-head)}
+.tabbar a .ic{width:46px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--c)}.tabbar a .ic svg{width:22px;height:22px}
+.tabbar a[aria-current] .ic{background:var(--c);color:#fff}.tabbar a[aria-current]{color:var(--c);background:none}
+.n-watch{--c:#6D3FE0}.n-color{--c:#C2185B}.n-play{--c:#0B7F6B}.n-gu{--c:#1565C0}
+@media (max-width:900px){html{scroll-padding-bottom:110px}}
+/* forced colours: colour swatches and the meter keep their real colours (they ARE the content), current tab outlined */
+@media (forced-colors:active){.sw,.meter i,.board,.pics button,.st,.tile img,.pick img{forced-color-adjust:none}
+ [aria-current]{outline:2px solid Highlight}.kb,.ib,.sw{border:2px solid ButtonText}}
+/* footer = the site footer look (lavender, promise band), so games and site read as one app */
+footer{background:linear-gradient(180deg,var(--sand),#EEE6FF);color:#5B4A6E;padding:24px max(20px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));font-size:.92rem}
+footer a{color:#2E2240;display:inline-block;padding:8px 0}footer a:hover{color:#C2185B}
+footer .trust{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:0 0 12px}
+footer .trust li{font:700 .95rem/1.2 var(--f-head);color:#2E2240}footer .trust li::before{content:"✓ ";color:#0B7F6B}
+.tabbar a span{font-size:inherit;line-height:1.1}.tabbar a{justify-content:center;min-height:60px;max-width:none}
+/* round 2 (18/12): hold is "ready" when full — let go to open */
+.hold.ready::after,#gateBtn.ready i{background:#0B7F6B}.hold.ready,#gateBtn.ready{box-shadow:0 0 0 4px #0B7F6B66}
+#gateBtn{position:relative}
+/* 2.2.2: decorative loops end within 5 s */
+.gt .lg img,.title-bubble::before,.pick .go,.hero .mascot,.tile .em,.win .card>.big img,.win .card>.big span{animation-iteration-count:1!important}
+#pickImg:not([src]){display:none}
+:is(.kb,.ib):focus-visible{box-shadow:0 6px 0 #0000002e,0 0 0 7px #fff}

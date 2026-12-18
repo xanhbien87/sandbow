@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = SB.cfg, stage = document.getElementById('stage'), dock = document.getElementById('dock');
-  var sc = document.createElement('div'); sc.className = 'board'; sc.style.cssText += ';position:relative;background:center/cover #fff;overflow:hidden;touch-action:none';
+  var sc = document.createElement('div'); sc.className = 'board'; sc.style.cssText += ';position:relative;background:center/cover #fff;overflow:hidden;touch-action:none;container-type:inline-size';
   var brush = document.createElement('canvas'); brush.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   sc.appendChild(brush); stage.appendChild(sc);
   var bx = brush.getContext('2d'), sel = null, pic, pi = 0, mode = 'sticker', added = 0;
@@ -16,8 +16,13 @@
   SB.picker(document.getElementById('pics'), function (p, i) { load(i); });
   function size() { var s = Math.min(stage.clientWidth - 30, stage.clientHeight - 30); var r = pic ? pic.ar || 0.75 : 0.75;
     var w = Math.min(s * r * 1.0, stage.clientWidth - 30), h = w / r; if (h > stage.clientHeight - 30) { h = stage.clientHeight - 30; w = h * r; }
-    sc.style.width = w + 'px'; sc.style.height = h + 'px'; brush.width = w * devicePixelRatio; brush.height = h * devicePixelRatio; }
-  addEventListener('resize', size);
+    w = Math.round(w); h = Math.round(h); if (sc._w === w && sc._h === h) return; sc._w = w; sc._h = h;
+    sc.style.width = w + 'px'; sc.style.height = h + 'px';
+    /* keep the child's sparkle drawing: resizing a canvas clears it, so copy the old bitmap across (iOS fires resize when the toolbar hides) */
+    var W = Math.round(w * devicePixelRatio), H = Math.round(h * devicePixelRatio);
+    if (brush.width !== W || brush.height !== H) { var old = null; if (brush.width && brush.height) { old = document.createElement('canvas'); old.width = brush.width; old.height = brush.height; old.getContext('2d').drawImage(brush, 0, 0); }
+      brush.width = W; brush.height = H; if (old) bx.drawImage(old, 0, 0, W, H); } }
+  if (window.ResizeObserver) new ResizeObserver(function () { size(); }).observe(stage); else addEventListener('resize', size);
   function load(i) { pi = i; pic = C.pics[i]; added = 0; [].slice.call(sc.querySelectorAll('.st')).forEach(function (n) { n.remove(); });
     sc.style.backgroundImage = 'url(' + C.assets + pic.art + ')'; size(); bx.clearRect(0, 0, brush.width, brush.height);
     SB.select(document.getElementById('pics'), document.getElementById('pics').children[i]);
@@ -25,10 +30,19 @@
       b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; b.onclick = function () { add(em); }; tray.appendChild(b); });
     SB.say(SB.t('dressHint')); }
   function add(em) { var s = document.createElement('div'); s.className = 'st'; s.textContent = em;
-    s.style.cssText = 'position:absolute;left:' + (40 + Math.random() * 20) + '%;top:' + (35 + Math.random() * 20) + '%;transform:translate(-50%,-50%);font-size:' + (sc.clientWidth * 0.16) + 'px;line-height:1;cursor:grab;filter:drop-shadow(0 3px 2px #0004);touch-action:none';
+    s.style.cssText = 'position:absolute;left:' + (40 + Math.random() * 20) + '%;top:' + (35 + Math.random() * 20) + '%;transform:translate(-50%,-50%);font-size:' + (sc.clientWidth * 0.16) + 'px;font-size:16cqw;line-height:1;cursor:grab;filter:drop-shadow(0 3px 2px #0004);touch-action:none';
+    s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Sticker ' + em + ': arrow keys move it, + and - resize, Delete removes');
+    s.addEventListener('focus', function () { pick(s); });
+    s.addEventListener('keydown', function (e) { var k = e.key, st = 2, dx = 0, dy = 0;   /* WCAG 2.1.1: everything the finger does, the keyboard does too */
+      if (k === 'ArrowLeft') dx = -st; else if (k === 'ArrowRight') dx = st; else if (k === 'ArrowUp') dy = -st; else if (k === 'ArrowDown') dy = st;
+      else if (k === '+' || k === '=') scale(1.2); else if (k === '-') scale(1 / 1.2);
+      else if (k === 'Delete' || k === 'Backspace') { var nx = s.previousElementSibling; s.remove(); sel = null; SB.sfx.oops(); if (nx && nx.classList.contains('st')) nx.focus(); else document.getElementById('ok').focus(); e.preventDefault(); return; }
+      else return;
+      e.preventDefault(); if (dx || dy) { s.style.left = Math.max(0, Math.min(100, parseFloat(s.style.left) + dx)) + '%'; s.style.top = Math.max(0, Math.min(100, parseFloat(s.style.top) + dy)) + '%'; } });
     sc.appendChild(s); pick(s); s.animate([{ transform: 'translate(-50%,-50%) scale(.2)' }, { transform: 'translate(-50%,-50%) scale(1.2)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 380, easing: 'ease-out' });
     var a = SB.at(s); SB.stars(a[0], a[1], 6); SB.sfx.pop(); drag(s); added++; SB.track('sticker', 3); }
-  function pick(s) { if (sel) sel.style.outline = ''; sel = s; s.style.outline = '3px dashed #fff'; s.style.outlineOffset = '4px'; }
+  function scale(k) { var cq = /cqw/.test(sel.style.fontSize), v = parseFloat(sel.style.fontSize) * k; sel.style.fontSize = cq ? Math.max(6, Math.min(45, v)) + 'cqw' : v + 'px'; }
+  function pick(s) { if (sel) sel.classList.remove('on'); sel = s; s.classList.add('on'); }
   function drag(s) { s.addEventListener('pointerdown', function (e) { if (mode !== 'sticker') return; e.stopPropagation(); pick(s); SB.grab(s, e); var r = sc.getBoundingClientRect();
     function mv(ev) { s.style.left = Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)) + '%'; s.style.top = Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100)) + '%'; }
     s.addEventListener('pointermove', mv); s.addEventListener('pointerup', function () { s.removeEventListener('pointermove', mv); SB.sfx.tap(); }, { once: true }); e.preventDefault(); }); }
@@ -45,9 +59,9 @@
     for (var i = 0; i < 4; i++) { bx.fillStyle = 'hsla(' + (hue + i * 20) + ',90%,65%,.9)'; var rr = (2 + Math.random() * 5) * devicePixelRatio; bx.beginPath(); bx.arc(px + (Math.random() - .5) * 26 * devicePixelRatio, py + (Math.random() - .5) * 26 * devicePixelRatio, rr, 0, 7); bx.fill(); }
     if (Math.random() < 0.25) SB.sfx.sparkle(); }
   document.getElementById('br').onclick = function () { mode = mode === 'brush' ? 'sticker' : 'brush'; this.setAttribute('aria-pressed', mode === 'brush'); SB.sfx.tap(); if (mode === 'brush') SB.say(SB.t('sparkleHint')); };
-  document.getElementById('bg').onclick = function () { if (sel) { sel.style.fontSize = parseFloat(sel.style.fontSize) * 1.2 + 'px'; SB.sfx.tap(); } };
-  document.getElementById('sm').onclick = function () { if (sel) { sel.style.fontSize = parseFloat(sel.style.fontSize) / 1.2 + 'px'; SB.sfx.tap(); } };
+  document.getElementById('bg').onclick = function () { if (sel) { scale(1.2); SB.sfx.tap(); } };
+  document.getElementById('sm').onclick = function () { if (sel) { scale(1 / 1.2); SB.sfx.tap(); } };
   document.getElementById('rm').onclick = function () { if (sel) { sel.remove(); sel = null; SB.sfx.oops(); } };
-  document.getElementById('ok').onclick = function () { if (sel) sel.style.outline = ''; SB.win({ msg: SB.t('dressDone'), emoji: '🌟', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); };
+  document.getElementById('ok').onclick = function () { if (sel) sel.classList.remove('on'); SB.win({ msg: SB.t('dressDone'), emoji: '🌟', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); };
   load(0);
 })();
