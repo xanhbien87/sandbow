@@ -17,3 +17,15 @@
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(tm); cancelAnimationFrame(raf); el.style.setProperty('--p', '0%'); }); });
   });
 })();
+/* sticker book (only when the build turned it on): reads sticker ids saved on this device; grown-ups can delete them */
+(function () {
+  var H = window.SBH, sec = document.getElementById('book'); if (!H || !sec) return;
+  var have = []; try { have = JSON.parse(localStorage.getItem('sbg-stickers') || '[]'); } catch (e) { return; }
+  var box = sec.querySelector('.slots'), n = 0;
+  H.items.forEach(function (it) { var on = have.indexOf(it.id) >= 0; if (on) n++;
+    var d = document.createElement('div'); d.className = 'slot' + (on ? ' on' : ''); d.title = it.n;
+    var im = document.createElement('img'); im.src = it.img; im.alt = on ? it.n : ''; im.loading = 'lazy'; d.appendChild(im); box.appendChild(d); });
+  sec.querySelector('.cnt').textContent = n + ' / ' + H.items.length; sec.hidden = false;
+  var del = document.getElementById('bookDel');
+  if (del) del.onclick = function () { if (confirm(H.ask)) { try { localStorage.removeItem('sbg-stickers'); } catch (e) {} location.reload(); } };
+})();

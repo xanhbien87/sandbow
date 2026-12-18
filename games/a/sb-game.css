@@ -207,3 +207,24 @@ linear-gradient(180deg,var(--sky2) 0%,var(--lav2) 45%,var(--pink2) 78%,var(--pea
 @media (max-width:600px){.pick{grid-template-columns:118px 1fr;text-align:left;gap:12px;padding:10px}.pick .go{min-height:56px;padding:0 20px;font-size:1.15rem}}
 .tile img,.pick img{height:auto}
 .win .row .kb.big{font-size:1.3rem;line-height:1.2;animation:none;min-height:64px}
+/* mascot Pip (sand bunny) */
+.title-bubble{display:flex;align-items:center;gap:6px;padding-left:8px}
+.title-bubble::before{content:"";flex:none;width:34px;height:34px;background:url(mascot-wave.webp) center/contain no-repeat;animation:bob 2.6s ease-in-out infinite}
+.title-bubble.pulse::before{animation:hop .5s}
+.win .card>.big{position:relative;display:inline-block;animation:none}
+.win .card>.big img{width:120px;height:120px;display:block;animation:hop 1s ease-in-out infinite}
+.win .card>.big span{position:absolute;right:-18px;top:-6px;font-size:40px;animation:bob 1.4s ease-in-out infinite}
+.newst{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:0}
+.newst b{width:100%;font:700 1rem var(--f-head);color:var(--pink)}
+.newst img{width:64px;height:64px;border-radius:16px;border:3px solid #fff;box-shadow:0 0 0 3px var(--sun),0 6px 14px #ffc83d88;transform:scale(0);animation:star .6s cubic-bezier(.3,1.8,.5,1) forwards}
+.hero{display:flex;align-items:center;justify-content:center;gap:10px}
+.hero .mascot{width:clamp(84px,22vw,128px);height:auto;animation:hop 2.8s ease-in-out infinite;flex:none}
+.hero h1{text-align:left;margin:0}.hero .sub{text-align:left;margin:.2em 0 0}
+.book{background:linear-gradient(135deg,var(--sun2),var(--pink2));border:4px solid #fff;border-radius:30px;padding:14px;box-shadow:var(--sh);margin:4px 0 18px}
+.book h2{display:flex;align-items:center;gap:8px;margin:0 0 .2em}.book h2 img{width:56px;height:56px}.book .cnt{margin-left:auto;font-size:1rem;background:#fff;border-radius:999px;padding:2px 12px}
+.book .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.book .slot{aspect-ratio:1;border-radius:16px;background:#fff8;border:3px dashed #fff;overflow:hidden}
+.book .slot img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) opacity(.25)}
+.book .slot.on{border:3px solid #fff;box-shadow:0 4px 0 #8b5cf633}.book .slot.on img{filter:none}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px) scale(1.04,.96)}55%{transform:translateY(0) scale(.96,1.04)}}
+.book .cnt{white-space:nowrap;flex:none}

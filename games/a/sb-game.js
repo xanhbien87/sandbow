@@ -123,7 +123,10 @@
   /* ---------------- win screen + parent gate ---------------- */
   SB.win = function (o) {
     o = o || {}; SB.track('win', 5); try { SB.portal.stop(); } catch (e) {} SB.sfx.win(); SB.confetti(); setTimeout(function () { SB.confetti(innerWidth * 0.25, innerHeight * 0.4, 30); SB.confetti(innerWidth * 0.75, innerHeight * 0.4, 30); }, 350);
-    var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); w.querySelector('.big').textContent = o.emoji || '🎉';
+    var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); var bg = w.querySelector('.big'); bg.innerHTML = '<img src="' + C.assets + 'mascot-cheer.webp" alt="" width="120" height="120"><span></span>'; bg.querySelector('span').textContent = o.emoji || '🎉';
+    var ns = w.querySelector('.newst'); if (ns) { ns.innerHTML = ''; SB.award(o).forEach(function (id, i) { var im = document.createElement('img'); im.alt = ''; im.width = im.height = 64;
+      im.src = C.assets + (id.charAt(0) === 'g' ? 'tile-' + id.slice(2) + '.webp' : id.slice(2) + '-card.webp'); im.style.animationDelay = (0.6 + i * 0.25) + 's'; ns.appendChild(im); });
+      if (ns.children.length) { var lb = document.createElement('b'); lb.textContent = SB.t('newSticker'); ns.insertBefore(lb, ns.firstChild); setTimeout(function () { SB.sfx.sparkle(); SB.haptic(15); }, 700); } }
     w.querySelector('.again').onclick = function () { SB.track('again', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} (o.again || function () {})(); };
     var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} o.next(); };
     var gl = w.querySelector('.gate'); gl.style.display = o.video ? '' : 'none'; SB.gateTo = o.video;
@@ -136,6 +139,17 @@
         b.onclick = function () { SB.track('pick', 3); SB.sfx.whoosh(); setTimeout(function () { location.href = g.url; }, 180); }; pk.appendChild(b); });
       pk.parentNode.querySelector('.picks-t').style.display = ''; }
     w.classList.add('on'); SB.say(o.msg || SB.t('great'), false);
+  };
+  /* sticker book (dieu-phoi 18/12): ONLY sticker ids on this device (browser storage key "sbg-stickers"), no player id, no time,
+     never sent. Off unless the build sets C.book (after /privacy/ says so); always off in embeds and portal builds. */
+  SB.BOOK = 'sbg-stickers';
+  SB.award = function (o) {
+    if (!C.book || C.embed || C.portal) return [];
+    var g = (C.game || '').slice((C.lang || '').length + 1), m = /\/videos\/(.+?)-sand-painting\//.exec(o.video || ''), ids = ['g:' + g].concat(m ? ['p:' + m[1]] : []), have = [], fresh = [];
+    try { have = JSON.parse(localStorage.getItem(SB.BOOK) || '[]'); } catch (e) { return []; }
+    ids.forEach(function (id) { if (have.indexOf(id) < 0 && /^[gp]:[a-z0-9-]{1,40}$/.test(id)) { have.push(id); fresh.push(id); } });
+    if (fresh.length) try { localStorage.setItem(SB.BOOK, JSON.stringify(have)); SB.track('sticker_new', 3); } catch (e) { return []; }
+    return fresh;
   };
   /* hold-to-go: a grown-up (or a determined kid) holds 1.2 s; a stray tap does nothing. Used for "home" on the play screen. */
   SB.hold = function (el, ms, go) {
@@ -183,7 +197,7 @@
     try { fetch(C.track + C.game + '/' + evt + '/', { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () {}); } catch (e) {}
   };
   /* engaged time: counts only visible seconds after the first tap -> buckets 30 s / 2 min / 5 min / 10 min (how long kids really play) */
-  SB.EVENTS = ['open', 'embed', 'pick', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
+  SB.EVENTS = ['open', 'embed', 'pick', 'sticker_new', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
   document.addEventListener('DOMContentLoaded', function () {
     SB.track('open'); if (C.embed) SB.track('embed'); var secs = 0, on = false, B = { 30: 't30', 120: 't120', 300: 't300', 600: 't600' };
     document.addEventListener('pointerdown', function () { if (on) return; on = true; SB.track('play');
