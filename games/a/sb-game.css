@@ -228,3 +228,10 @@ linear-gradient(180deg,var(--sky2) 0%,var(--lav2) 45%,var(--pink2) 78%,var(--pea
 .book .slot.on{border:3px solid #fff;box-shadow:0 4px 0 #8b5cf633}.book .slot.on img{filter:none}
 @keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px) scale(1.04,.96)}55%{transform:translateY(0) scale(.96,1.04)}}
 .book .cnt{white-space:nowrap;flex:none}
+/* contrast pass 18/12 (WCAG 1.4.3, measured): text on candy colours uses the deep tones */
+.pick .lbl{color:#C2185B}
+.pick .go{background:var(--candy),#D61F69;box-shadow:0 6px 0 #8e0f42}
+.kb.blue{background:var(--candy),#7C3AED;box-shadow:0 6px 0 #4c1d95,0 10px 16px #7c3aed55}.kb.blue:active{box-shadow:0 1px 0 #4c1d95}
+nav[aria-label="Breadcrumb"] a,.bc a{display:inline-block;padding:8px 0;min-height:24px}
+:root{--candy-w:linear-gradient(180deg,#ffffff2e 0 45%,#fff0 46%)}   /* softer gloss under white text keeps ≥4.5:1 */
+.pick .go{background:var(--candy-w),#D61F69}.kb.blue{background:var(--candy-w),#7C3AED}
