@@ -33,6 +33,11 @@
     function mv(ev) { s.style.left = Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)) + '%'; s.style.top = Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100)) + '%'; }
     s.addEventListener('pointermove', mv); s.addEventListener('pointerup', function () { s.removeEventListener('pointermove', mv); SB.sfx.tap(); }, { once: true }); e.preventDefault(); }); }
   var drawing = false, hue = 0;
+  /* tap-to-place (WCAG 2.5.7, no dragging needed): with a sticker selected, tapping the picture moves it there with a little hop */
+  sc.addEventListener('pointerdown', function (e) { if (mode !== 'sticker' || !sel || e.target !== sc && !e.target.classList.contains('brush')) return; var r = sc.getBoundingClientRect();
+    sel.style.transition = 'left .25s cubic-bezier(.3,1.5,.5,1),top .25s cubic-bezier(.3,1.5,.5,1)';
+    sel.style.left = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + '%'; sel.style.top = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) + '%';
+    var s0 = sel; setTimeout(function () { s0.style.transition = ''; }, 300); SB.sfx.pop(); SB.haptic(10); });
   sc.addEventListener('pointerdown', function (e) { if (mode !== 'brush') return; drawing = true; SB.grab(sc, e); paint(e); });
   sc.addEventListener('pointermove', function (e) { if (drawing) paint(e); });
   sc.addEventListener('pointerup', function () { drawing = false; });

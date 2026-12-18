@@ -37,12 +37,22 @@
     f1.type = 'highpass'; f1.frequency.value = hp || 2000; f2.type = 'lowpass'; f2.frequency.value = lp || 12000; g.gain.value = vol || 0.15;
     s.buffer = b; s.connect(f1); f1.connect(f2); f2.connect(g); g.connect(master); s.start(t0);
   }
+  var streak = 0, lastGood = 0;
+  /* short haptic tick on Android (iOS Safari has no vibrate); off together with sound */
+  SB.haptic = function (p) { if (!SB.sound) return; try { if (navigator.vibrate) navigator.vibrate(p || 10); } catch (e) {} };
   var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
   SB.sfx = {
     pop: function () { if (!SB.sound || !ctx()) return; tone(700 + Math.random() * 300, ac.currentTime, 0.12, 'sine', 0.3, null, 180); },
     tap: function () { if (!SB.sound || !ctx()) return; tone(880, ac.currentTime, 0.06, 'triangle', 0.12); },
-    chime: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; [1046.5, 1318.5, 1568].forEach(function (f, i) { tone(f, t + i * 0.07, 0.35, 'sine', 0.13); }); },
-    win: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, t + i * 0.11, 0.5, 'triangle', 0.16); }); },
+    chime: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime, now = Date.now();
+      streak = now - lastGood < 5000 ? Math.min(streak + 1, 7) : 0; lastGood = now; var up = Math.pow(1.122, streak);   // each quick success sings one step higher
+      [1046.5, 1318.5, 1568].forEach(function (f, i) { tone(f * up, t + i * 0.07, 0.35, 'sine', 0.13); }); tone(2093 * up, t + 0.22, 0.3, 'sine', 0.04); SB.haptic(12);
+      if (streak >= 3 && streak % 2 === 1) { var b = document.getElementById('bubble'); if (b) { var r = b.getBoundingClientRect(); SB.stars(r.left + r.width / 2, r.bottom, 6, ['💖', '⭐', '✨']); } } },
+    whoosh: function () { if (!SB.sound || !ctx()) return; noise(ac.currentTime, 0.35, 0.12, 600, 5000); tone(300, ac.currentTime, 0.3, 'sine', 0.06, null, 900); },
+    win: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; SB.music.duck(3200);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, t + i * 0.11, 0.5, 'triangle', 0.16); });
+      [[1046.5, 1318.5, 1568], [1174.66, 1480, 1760]].forEach(function (ch, k) { ch.forEach(function (f) { tone(f, t + 0.65 + k * 0.28, 0.9, 'sine', 0.07); }); });   // final sparkle chord
+      tone(130.8, t + 0.65, 1.2, 'triangle', 0.12); for (var i = 0; i < 8; i++) tone(2000 + Math.random() * 2500, t + 0.7 + i * 0.06, 0.18, 'sine', 0.035); SB.haptic([20, 60, 20, 60, 40]); },
     oops: function () { if (!SB.sound || !ctx()) return; tone(330, ac.currentTime, 0.25, 'triangle', 0.12, null, 220); },
     pour: function (ms) { if (!SB.sound || !ctx()) return; noise(ac.currentTime, (ms || 600) / 1000, 0.16, 2500); },
     squish: function () { if (!SB.sound || !ctx()) return; noise(ac.currentTime, 0.28, 0.3, 200, 1800); tone(160, ac.currentTime, 0.2, 'sine', 0.15, null, 90); },
@@ -77,7 +87,7 @@
     stop: function () { if (!mTimer) return; clearInterval(mTimer); mTimer = null; if (ac) musicGain.gain.setTargetAtTime(0, ac.currentTime, 0.2); },
     duck: function (ms) { if (!ac || !mTimer) return; musicGain.gain.setTargetAtTime(0.08, ac.currentTime, 0.05); setTimeout(function () { if (mTimer) musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.3); }, ms || 1200); }
   };
-  document.addEventListener('visibilitychange', function () { if (document.hidden) SB.music.stop(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) SB.music.stop(); else if (SB.unlocked) SB.music.start(); });
 
   /* ---------------- voice (device speech; production can swap in recorded mp3 per colour) ---------------- */
   var voice = null;
@@ -117,8 +127,34 @@
     w.querySelector('.again').onclick = function () { SB.track('again', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} (o.again || function () {})(); };
     var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); w.classList.remove('on'); try { SB.portal.start(); } catch (e) {} o.next(); };
     var gl = w.querySelector('.gate'); gl.style.display = o.video ? '' : 'none'; SB.gateTo = o.video;
+    var st = w.querySelector('.stars'); if (st) { st.innerHTML = ''; ['⭐', '🌟', '⭐'].forEach(function (c, i) { var e = document.createElement('i'); e.textContent = c; st.appendChild(e);
+      setTimeout(function () { if (SB.sound && ac) tone(1318.5 * Math.pow(1.26, i), ac.currentTime, 0.25, 'sine', 0.1); }, 250 * i + 200); }); }
+    var pk = w.querySelector('.picks'); if (pk && C.more && C.more.length) {   // "play another game": the loop that keeps kids on our own games
+      pk.innerHTML = ''; SB.shuffle(C.more).slice(0, 3).forEach(function (g) { var b = document.createElement('button'); b.type = 'button';
+        b.style.backgroundImage = 'url(' + C.assets + g.img + ')'; b.style.backgroundColor = g.bg; b.setAttribute('aria-label', g.name);
+        var sp = document.createElement('span'); sp.textContent = g.name; b.appendChild(sp);
+        b.onclick = function () { SB.track('pick', 3); SB.sfx.whoosh(); setTimeout(function () { location.href = g.url; }, 180); }; pk.appendChild(b); });
+      pk.parentNode.querySelector('.picks-t').style.display = ''; }
     w.classList.add('on'); SB.say(o.msg || SB.t('great'), false);
   };
+  /* hold-to-go: a grown-up (or a determined kid) holds 1.2 s; a stray tap does nothing. Used for "home" on the play screen. */
+  SB.hold = function (el, ms, go) {
+    var tm = null, t0 = 0, raf = null;
+    function tickp() { el.style.setProperty('--p', Math.min(100, (performance.now() - t0) / ms * 100) + '%'); raf = requestAnimationFrame(tickp); }
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); t0 = performance.now(); tickp(); SB.haptic(8); tm = setTimeout(function () { cancelAnimationFrame(raf); SB.sfx.whoosh(); go(); }, ms); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(tm); cancelAnimationFrame(raf); el.style.setProperty('--p', '0%'); }); });
+    el.addEventListener('click', function (e) { e.preventDefault(); });
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    [].forEach.call(document.querySelectorAll('[data-hold]'), function (el) { SB.hold(el, 1200, function () { var u = el.getAttribute('data-hold');
+      if (/^https?:/.test(u)) window.open(u, '_blank', 'noopener'); else location.href = u; }); });
+    /* app-like: fullscreen toggle where the browser allows it (Android/desktop; iOS Safari has none) */
+    var bar = document.querySelector('.gt'), mb = document.getElementById('musicBtn');
+    if (bar && mb && document.fullscreenEnabled && !C.embed && !C.portal) { var fb = document.createElement('button'); fb.className = 'ib'; fb.type = 'button'; fb.setAttribute('aria-label', 'Full screen'); fb.textContent = '⛶';
+      fb.onclick = function () { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {} }; bar.insertBefore(fb, mb); }
+    /* every kid button gives a tiny haptic tick */
+    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.kb,.sw,.pics button,.ib,.picks button')) SB.haptic(8); }, { capture: true });
+  });
   function gate() {
     var b = document.getElementById('gateBtn'); if (!b) return; var tm = null, bar = b.querySelector('i');
     function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); var u = SB.gateTo; if (!/^https?:/.test(u) && C.embed) u = location.origin + u; if (C.embed || /^https?:/.test(u)) window.open(u, '_blank', 'noopener'); else location.href = u; } }, 2000); }
@@ -131,7 +167,7 @@
     var m = document.getElementById('musicBtn'), s = document.getElementById('soundBtn');
     if (m) m.onclick = function () { SB.musicOn = !SB.musicOn; m.setAttribute('aria-pressed', SB.musicOn); SB.musicOn ? SB.music.start() : (SB.music.stop(), SB.track('music_off')); };
     if (s) s.onclick = function () { SB.sound = !SB.sound; s.setAttribute('aria-pressed', SB.sound); if (!SB.sound) { SB.track('sound_off'); try { speechSynthesis.cancel(); } catch (e) {} } };
-    var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = true; ctx(); SB.music.start();
+    var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = SB.unlocked = true; ctx(); SB.music.start();
       var bb = document.getElementById('bubble'); if (bb && bb.textContent) setTimeout(function () { SB.say(bb.textContent, false); }, 150); }, { capture: true });
     var bub = document.getElementById('bubble'); if (bub) bub.addEventListener('click', function () { if (bub.textContent) SB.say(bub.textContent, false); });
     gate();
@@ -147,7 +183,7 @@
     try { fetch(C.track + C.game + '/' + evt + '/', { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () {}); } catch (e) {}
   };
   /* engaged time: counts only visible seconds after the first tap -> buckets 30 s / 2 min / 5 min / 10 min (how long kids really play) */
-  SB.EVENTS = ['open', 'embed', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
+  SB.EVENTS = ['open', 'embed', 'pick', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
   document.addEventListener('DOMContentLoaded', function () {
     SB.track('open'); if (C.embed) SB.track('embed'); var secs = 0, on = false, B = { 30: 't30', 120: 't120', 300: 't300', 600: 't600' };
     document.addEventListener('pointerdown', function () { if (on) return; on = true; SB.track('play');
