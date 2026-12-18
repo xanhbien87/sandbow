@@ -98,8 +98,10 @@
   SB.reveal = function () { if (document.body.classList.contains('sb-more')) return; document.body.classList.add('sb-more'); };
   SB.say = function (txt, bubble) {
     if (bubble !== false) SB.bubble(txt);
-    if (!SB.sound || document.hidden) return; try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
-      speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {}
+    if (!SB.sound || document.hidden) return;
+    /* speech engines can block the main thread for 100+ ms: speak after the tap's paint (INP) */
+    clearTimeout(SB._sayT); SB._sayT = setTimeout(function () { try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
+      speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {} }, 0);
   };
   SB.bubble = function (txt) { var b = document.getElementById('bubble'); if (!b) return; if (b.textContent !== txt) { b.textContent = txt; var lr = document.getElementById('sr'); if (lr) lr.textContent = txt; } b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
 
@@ -263,7 +265,12 @@
 (function () { function init() {
   var b = document.getElementById('bubble'), st = document.getElementById('stage'); if (!b || !st || !window.ResizeObserver) return;
   function place() { var p = b.offsetParent; if (!p) return; var sr = st.getBoundingClientRect(), pr = p.getBoundingClientRect();
-    b.style.left = (sr.left - pr.left + sr.width / 2) + 'px'; b.style.setProperty('max-width', Math.max(160, sr.width - 16) + 'px', 'important'); }
+    b.style.setProperty('max-width', Math.max(160, sr.width - 16) + 'px', 'important');
+    var cssLeft = parseFloat(getComputedStyle(b).left) || 0, dx = Math.round(sr.left - pr.left + sr.width / 2 - cssLeft);
+    b.style.setProperty('--bx', dx + 'px'); }
   new ResizeObserver(place).observe(st); addEventListener('resize', place); place(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+/* the play area is shown once every game script has built its stage and dock: no layout shift while it assembles (CLS) */
+(function () { function ready() { requestAnimationFrame(function () { document.body.classList.add('sb-ready'); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready(); })();

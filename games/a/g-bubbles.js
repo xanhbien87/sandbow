@@ -19,7 +19,9 @@
     b.onpointerdown = function (e) { e.preventDefault(); pop(o, e); }; field.appendChild(b); live.push(o);
   }
   function pop(o, e) { if (o.dead) return; o.dead = true; o.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)', opacity: 0 }], { duration: 180 }).onfinish = function () { o.el.remove(); };
-    SB.sfx.pop(); SB.stars(e.clientX, e.clientY, 6, ['✨', '💧']);
+    SB.sfx.pop(); var ex = e.clientX, ey = e.clientY; setTimeout(function () { after(o, ex, ey); }, 0); }
+  /* the rest runs after the pop's first frame (INP on small phones) */
+  function after(o, ex, ey) { SB.stars(ex, ey, 6, ['✨', '💧']);
     if (o.k === target) { got++; SB.sfx.chime(); document.getElementById('m').style.width = (got / NEED * 100) + '%'; SB.track('pop', 3);
       if (got >= NEED) { got = 0; level++; SB.win({ msg: SB.t('popDone'), emoji: '🫧', again: function () { document.getElementById('m').style.width = '0'; pickTarget(); }, next: function () { document.getElementById('m').style.width = '0'; pickTarget(); }, video: (C.pics[0] || {}).video }); }
     } else SB.say(SB.color(o.k).name); }

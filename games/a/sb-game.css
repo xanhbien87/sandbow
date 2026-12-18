@@ -31,7 +31,7 @@ background-size:90px 110px,130px 90px,70px 140px;background-position:0 0,40px 60
 .stage{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;min-height:0}
 .dock{position:relative;z-index:1;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px calc(max(14px, 4.5svh) + env(safe-area-inset-bottom));background:#ffffffcc;backdrop-filter:blur(6px)}
 .board{background:#fff;border-radius:18px;box-shadow:0 0 0 8px #8A6440,0 0 0 11px #6B4A2C,var(--sh);touch-action:none;max-width:100%;max-height:100%}
-.title-bubble{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#fff;border-radius:999px;padding:6px 18px;font:700 1.3rem var(--f-head);box-shadow:var(--sh);white-space:nowrap;cursor:pointer;transition:transform .25s}
+.title-bubble{position:absolute;top:10px;left:50%;transform:translateX(calc(-50% + var(--bx,0px)));z-index:2;background:#fff;border-radius:999px;padding:6px 18px;font:700 1.3rem var(--f-head);box-shadow:var(--sh);white-space:nowrap;cursor:pointer;transition:transform .25s}
 .title-bubble.pulse{animation:pulse .5s}
 
 /* kid buttons */
@@ -82,7 +82,7 @@ footer{background:var(--ink);color:#EDE6F2;padding:24px 20px;font-size:.85rem}fo
 
 @keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
 @keyframes drift{to{background-position:0 400px,40px 520px,20px 600px}}
-@keyframes pulse{50%{transform:translateX(-50%) scale(1.12)}}
+@keyframes pulse{50%{transform:translateX(calc(-50% + var(--bx,0px))) scale(1.12)}}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
 @keyframes fade{from{opacity:0}}
 @keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
@@ -343,3 +343,6 @@ body:not(.sel) .needsel{display:none!important}
 .dock .pal>*{flex:0 0 auto!important}
 /* Fable pass 6 minor: very small landscape phones, the hint wraps inside the stage instead of running off the left edge */
 @media (max-height:500px) and (orientation:landscape){.title-bubble{max-width:calc(100% - 16px)!important;white-space:normal!important;font-size:.9rem}}
+/* live CWV 18/12: the play area appears whole (no shifts while scripts build it); shown anyway after 3 s if a script fails */
+body:not(.sb-ready) .play{visibility:hidden;animation:sb-show 0s 3s forwards}
+@keyframes sb-show{to{visibility:visible}}
