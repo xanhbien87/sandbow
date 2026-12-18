@@ -25,7 +25,7 @@ g.addEventListener('click',function(e){e.preventDefault()});d.addEventListener('
 d.addEventListener('click',function(e){if(e.target===d){var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 document.body.appendChild(d);return d}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||a.hasAttribute('download'))return;
-var u;try{u=new URL(a.href,location.href)}catch(x){return}if(!/^https?:$/.test(u.protocol)||u.host===location.host||!ok)return;
+var u;try{u=new URL(a.href,location.href)}catch(x){return}if(!/^https?:$/.test(u.protocol)||u.host===location.host)return;if(!ok){if(!confirm('You\u2019re leaving Sandbow. Grown-ups: open '+u.hostname+'?'))e.preventDefault();return}
 e.preventDefault();var x=dlg();x.dataset.href=u.href;x.querySelector('.go span').textContent='Go to '+u.hostname.replace(/^www\./,'');x.showModal();x.querySelector('.stay').focus()},true);
 document.addEventListener('focusin',function(e){var t=e.target;if(!t.getBoundingClientRect||t.closest('.sh,dialog,.nav')||t.tabIndex<0)return;try{if(!t.matches(':focus-visible'))return}catch(x){}var r=t.getBoundingClientRect(),
 h=document.querySelector('.sh'),n=document.querySelector('.nav'),top=h&&getComputedStyle(h).position==='sticky'?h.getBoundingClientRect().bottom:0,

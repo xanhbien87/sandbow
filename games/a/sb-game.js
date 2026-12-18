@@ -167,7 +167,7 @@
     function tickp() { var p = Math.min(100, (performance.now() - t0) / ms * 100); el.style.setProperty('--p', p + '%');
       if (p >= 100 && !armed) { armed = true; el.classList.add('ready'); SB.haptic(15); try { SB.sfx.tap(); } catch (e) {} } if (p < 100) raf = requestAnimationFrame(tickp); }
     function start() { t0 = performance.now(); armed = false; cancelAnimationFrame(raf); tickp(); SB.haptic(8); }
-    function stop(fire) { cancelAnimationFrame(raf); var ok = fire && t0 && performance.now() - t0 >= ms; t0 = 0; armed = false; el.classList.remove('ready'); el.style.setProperty('--p', '0%'); if (ok) { SB.sfx.whoosh(); go(); } }
+    function stop(fire) { cancelAnimationFrame(raf); var held = t0 ? performance.now() - t0 : 0, ok = fire && t0 && held >= ms; t0 = 0; armed = false; el.classList.remove('ready'); el.style.setProperty('--p', '0%'); if (ok) { SB.sfx.whoosh(); go(); } else if (fire && held > 30) { /* short tap: wobble + show what to do */ el.setAttribute('data-tip', el.getAttribute('aria-label') || ''); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); clearTimeout(el._nt); el._nt = setTimeout(function () { el.classList.remove('nudge'); }, 1800); } }
     el.addEventListener('pointerdown', function (e) { e.preventDefault(); start(); });
     el.addEventListener('pointerup', function () { stop(true); });
     ['pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { stop(false); }); });
@@ -182,7 +182,7 @@
       if (/^https?:/.test(u)) SB.open(u); else location.href = u; }); });
     /* app-like: fullscreen toggle where the browser allows it (Android/desktop; iOS Safari has none) */
     var bar = document.querySelector('.gt'), mb = document.getElementById('musicBtn');
-    if (bar && mb && document.fullscreenEnabled && !C.embed && !C.portal) { var fb = document.createElement('button'); fb.className = 'ib'; fb.type = 'button'; fb.setAttribute('aria-label', 'Full screen'); fb.textContent = '⛶';
+    if (bar && mb && document.fullscreenEnabled && !C.embed && !C.portal) { var fb = document.createElement('button'); fb.className = 'ib'; fb.type = 'button'; fb.setAttribute('aria-label', SB.t('fullscreen') || 'Full screen'); fb.textContent = '⛶';
       fb.onclick = function () { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {} }; bar.insertBefore(fb, mb); }
     /* every kid button gives a tiny haptic tick */
     document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.kb,.sw,.pics button,.ib,.picks button')) SB.haptic(8); }, { capture: true });
@@ -244,7 +244,7 @@
   SB.SYM = { red: '♥', orange: '◆', yellow: '★', green: '▲', lightblue: '≈', blue: '●', purple: '♣', pink: '✿', brown: '■', black: '✚', white: '○', grey: '▼' };
   SB.swatch = function (k, onPick, size) {
     var b = document.createElement('button'), c = SB.color(k); b.className = 'sw'; b.type = 'button'; b.setAttribute('aria-label', c.name); if (SB.SYM[k]) b.setAttribute('data-sym', SB.SYM[k]);
-    if (C.swatch && C.swatch[k]) b.style.backgroundImage = 'url(' + C.assets + C.swatch[k] + ')'; else b.style.background = c.hex;
+    b.style.backgroundColor = c.hex; if (C.swatch && C.swatch[k]) b.style.backgroundImage = 'url(' + C.assets + C.swatch[k] + ')';   /* colour shows at once, sand texture when loaded */
     if (size) { b.style.width = b.style.height = size + 'px'; }
     b.onclick = function () { onPick(k, b); }; return b;
   };

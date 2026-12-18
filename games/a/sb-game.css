@@ -275,3 +275,36 @@ footer .trust li{font:700 .95rem/1.2 var(--f-head);color:#2E2240}footer .trust l
 .gt .lg img,.title-bubble::before,.pick .go,.hero .mascot,.tile .em,.win .card>.big img,.win .card>.big span{animation-iteration-count:1!important}
 #pickImg:not([src]){display:none}
 :is(.kb,.ib):focus-visible{box-shadow:0 6px 0 #0000002e,0 0 0 7px #fff}
+/* Fable pass 1 (18/12) */
+/* win card fits landscape phones: scrolls, compact */
+.win{overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:500px){.win{place-items:start center;padding:10px}.win .card{padding:12px 14px}.win .card>.big img{width:72px;height:72px}.win .card h2,.win .card .msg{margin:.2em 0}.win .picks{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px}.win .picks button{flex:none}}
+/* the hint bubble never covers the picture: the stage reserves its row */
+.stage{padding-top:64px}
+@media (max-width:600px){.stage{padding-top:64px}}
+@media (orientation:landscape) and (max-height:500px){.stage{padding-top:56px}}
+/* short phones: one scrolling row of colours so the picture stays big */
+/* short phones: only the colour row scrolls sideways; the tools row stays full width underneath */
+@media (max-height:700px) and (orientation:portrait){.dock .pal{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;max-width:100%!important;padding:4px 2px 8px;scroll-padding-inline:8px}.dock .pal>*{flex:none}}
+.meter{min-width:72px}
+/* a short tap on a hold control says what to do */
+.hold.nudge{animation:sb-nudge .45s ease-in-out}.hold.nudge::before,#gateBtn.nudge::before{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);white-space:nowrap;background:#2E2240;color:#fff;font:700 .85rem/1.2 var(--f-head);padding:6px 10px;border-radius:10px;z-index:30;pointer-events:none}
+.ib.hold{overflow:visible}
+@keyframes sb-nudge{0%,100%{transform:none}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+/* hub: same breakpoint as the site (761 px); landscape phones: tab bar not fixed so it never covers Play */
+@media (min-width:761px){.tabbar{position:sticky;top:0;bottom:auto;border-radius:0 0 24px 24px;max-width:720px;margin:0 auto}.hub{padding-bottom:40px}.tabbar a{font-size:1rem}}
+@media (max-height:500px) and (orientation:landscape){.tabbar{position:static;border-radius:0}.hub{padding-bottom:20px}}
+.adult ul li>a{display:inline-block;padding:10px 0}
+#gateBtn{min-height:44px;padding:10px 16px;box-sizing:border-box}
+.skip{position:absolute;left:8px;top:-60px;z-index:40;background:#2E2240;color:#fff;padding:10px 14px;border-radius:12px;font:700 1rem var(--f-head)}.skip:focus{top:8px}
+/* C1 (game_qa A01p): play objects in #stage/#dock >= 64 px everywhere (96 px goal on big screens) */
+.sw{width:72px;height:72px}.pics button{width:72px;height:72px}.kb{min-width:72px;min-height:72px}
+@media (max-width:600px){.sw{width:64px;height:64px}.pics button{width:64px;height:64px}.kb{min-width:64px;min-height:64px}}
+@media (orientation:landscape) and (max-height:500px){.dock .sw{width:64px;height:64px}}
+.title-bubble{min-height:56px;box-sizing:border-box}
+/* Fable pass 2: hint bubble wraps (long DE/FR/ES strings), never off-screen */
+.title-bubble{max-width:calc(100% - 16px);white-space:normal;text-wrap:balance;text-align:center;line-height:1.2}
+@media (max-width:400px){.title-bubble{font-size:.95rem;padding:5px 12px 5px 6px}.stage{padding-top:76px}}
+/* language switcher: real targets */
+.langs{gap:8px}.langs a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;font-size:.9rem;box-sizing:border-box}
+.adult nav a{display:inline-block;padding:12px 4px;min-height:44px;box-sizing:border-box}

@@ -11,7 +11,7 @@
   BARS.forEach(function (k, i) { var b = document.createElement('button'), c = SB.color(k); b.type = 'button'; b.setAttribute('aria-label', c.name);
     b.style.cssText = 'all:unset;cursor:pointer;flex:1;height:' + (100 - i * 6) + '%;border-radius:18px;background:' + (SB.cfg.swatch[k] ? 'url(' + SB.cfg.assets + SB.cfg.swatch[k] + ') center/cover,' : '') + c.hex + ';box-shadow:inset 0 0 0 4px #fff6,0 6px 0 #0003;position:relative;transition:transform .08s';
     b.innerHTML = '<span style="position:absolute;left:50%;top:14%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff9"></span><span style="position:absolute;left:50%;bottom:14%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff9"></span>';
-    if (PORT) { b.style.height = 'auto'; b.style.width = (100 - i * 5) + '%'; b.style.minHeight = '40px'; [].forEach.call(b.children, function (d, j) { d.style.top = '50%'; d.style.marginTop = '-7px'; d.style.left = j ? 'auto' : '8%'; d.style.right = j ? '8%' : 'auto'; d.style.bottom = 'auto'; d.style.marginLeft = '0'; }); }
+    if (PORT) { b.style.height = 'auto'; b.style.width = (100 - i * 5) + '%'; b.style.minHeight = '44px'; [].forEach.call(b.children, function (d, j) { d.style.top = '50%'; d.style.marginTop = '-7px'; d.style.left = j ? 'auto' : '8%'; d.style.right = j ? '8%' : 'auto'; d.style.bottom = 'auto'; d.style.marginLeft = '0'; }); }
     b.onpointerdown = function (e) { e.preventDefault(); hit(i, b, e); }; host.appendChild(b); });
   dock.innerHTML = '<button class="kb big blue" id="song">🎵 ' + SB.t('playSong') + '</button>';
   function hit(i, b, e) {
