@@ -10,6 +10,9 @@ YouTube channel: https://www.youtube.com/@Sandbow
 - [For teachers](https://sandbowkids.com/teachers/)
 - [Printables](https://sandbowkids.com/printables/)
 - [Terms (CC BY-NC-ND 4.0 for printables)](https://sandbowkids.com/terms-of-use/)
+- [How we make our sand paintings](https://sandbowkids.com/how-we-make-our-pictures/): real sand on sticky paper, one color at a time
+- [Color lesson planner](https://sandbowkids.com/tools/color-lesson-planner/): free printable plan from age, colors and length
+- [Learn colors one by one](https://sandbowkids.com/learn-colors/): every moment each sand color is poured, with video timestamps
 
 ## Videos
 - [Christmas Tree sand painting](https://sandbowkids.com/videos/christmas-tree-sand-painting/): 8 colors (black, red, blue, light green, brown, pink, green, orange), 3:07
@@ -34,13 +37,15 @@ YouTube channel: https://www.youtube.com/@Sandbow
 
 ## Free color games for kids (no ads, nothing collected)
 
-- [Sand painting](https://sandbowkids.com/games/sand-painting/): Make a sand painting online: pick a picture, tap a shape and pour colored sand. Free for kids 2–6, no ads, no download.
-- [Sand cutting](https://sandbowkids.com/games/sand-cutting/): Cut a block of colorful sand with one swipe and hear each color's name. A calm, satisfying sand game for kids 2–6. No ads.
-- [Dress up & decorate](https://sandbowkids.com/games/dress-up/): Dress up the snowman, decorate the Christmas tree, give the princess a sparkle makeover. Free dress-up games for kids 2–6, no ads.
-- [Color bubble pop](https://sandbowkids.com/games/bubble-pop/): Pop the bubbles of the color you hear! A free bubble popping game for toddlers that teaches colors. No ads, works on phones.
-- [Where is the color?](https://sandbowkids.com/games/color-match/): Hear a color and tap the right cup of real colored sand. A free color recognition game for toddlers and preschoolers. No ads.
-- [Color mixing](https://sandbowkids.com/games/color-mixing/): Mix two cups of colored sand and watch a new color appear. A free color mixing game for preschoolers. No ads, no download.
-- [Peel & reveal](https://sandbowkids.com/games/peel-and-reveal/): Rub away the paper to discover a hidden sand painting. A gentle scratch-and-reveal game for toddlers, made from real sand art.
-- [Memory match](https://sandbowkids.com/games/memory-match/): Flip the cards and find the pairs of sand paintings. A free memory matching game for toddlers, starting with just 2 pairs.
-- [Picture puzzle](https://sandbowkids.com/games/puzzle/): Drag the pieces of a sand painting into place: 4 pieces to start, up to 12. A free online puzzle for toddlers, no download.
-- [Rainbow piano](https://sandbowkids.com/games/rainbow-piano/): Tap the rainbow bars to make music and hear the color names. Play Twinkle Twinkle step by step. Free piano game for kids 2–6.
+Ten free HTML5 browser games for children aged 2-6, made by Sandbow from real sand paintings. Phones, tablets and computers; no ads, no sign-up, no download, no cookies, no data collected. Each game can be embedded (iframe / oEmbed) by teachers.
+
+- [Sand painting](https://sandbowkids.com/games/sand-painting/): Make a sand painting online: pick a picture, tap a shape and pour colored sand. Free for kids 2–6, no ads, no download. Practices: naming 12 colors; tapping inside a shape (early fine-motor control); choosing colors and finishing a picture. One round: about 3–8 minutes. Embed: https://sandbowkids.com/games/embed/sand-painting/
+- [Sand cutting](https://sandbowkids.com/games/sand-cutting/): Cut a block of colorful sand with one swipe and hear each color's name. A calm, satisfying sand game for kids 2–6. No ads. Practices: color names, one slice at a time; a big top-to-bottom swipe (arm and hand control); calm focus, cause and effect. One round: about 2–5 minutes. Embed: https://sandbowkids.com/games/embed/sand-cutting/
+- [Dress up & decorate](https://sandbowkids.com/games/dress-up/): Dress up the snowman, decorate the Christmas tree, give the princess a sparkle makeover. Free dress-up games for kids 2–6, no ads. Practices: drag and drop (hand–eye coordination); making choices and telling a story; big and small, on and off. One round: about 3–10 minutes. Embed: https://sandbowkids.com/games/embed/dress-up/
+- [Color bubble pop](https://sandbowkids.com/games/bubble-pop/): Pop the bubbles of the color you hear! A free bubble popping game for toddlers that teaches colors. No ads, works on phones. Practices: hearing and matching a color word; tapping a moving target; counting up to 8. One round: about 1–3 minutes. Embed: https://sandbowkids.com/games/embed/bubble-pop/
+- [Where is the color?](https://sandbowkids.com/games/color-match/): Hear a color and tap the right cup of real colored sand. A free color recognition game for toddlers and preschoolers. No ads. Practices: color recognition (receptive vocabulary); listening to a question; trying again without pressure. One round: about 1–3 minutes. Embed: https://sandbowkids.com/games/embed/color-match/
+- [Color mixing](https://sandbowkids.com/games/color-mixing/): Mix two cups of colored sand and watch a new color appear. A free color mixing game for preschoolers. No ads, no download. Practices: primary and secondary colors; predicting: what will happen?; collecting all six. One round: about 2–4 minutes. Embed: https://sandbowkids.com/games/embed/color-mixing/
+- [Peel & reveal](https://sandbowkids.com/games/peel-and-reveal/): Rub away the paper to discover a hidden sand painting. A gentle scratch-and-reveal game for toddlers, made from real sand art. Practices: big rubbing movements; guessing what is hidden; naming the picture. One round: about 1–3 minutes. Embed: https://sandbowkids.com/games/embed/peel-and-reveal/
+- [Memory match](https://sandbowkids.com/games/memory-match/): Flip the cards and find the pairs of sand paintings. A free memory matching game for toddlers, starting with just 2 pairs. Practices: short-term memory; matching pictures; taking turns with a grown-up. One round: about 2–5 minutes. Embed: https://sandbowkids.com/games/embed/memory-match/
+- [Picture puzzle](https://sandbowkids.com/games/puzzle/): Drag the pieces of a sand painting into place: 4 pieces to start, up to 12. A free online puzzle for toddlers, no download. Practices: shapes and positions (spatial thinking); drag and drop; patience, one piece at a time. One round: about 2–6 minutes. Embed: https://sandbowkids.com/games/embed/puzzle/
+- [Rainbow piano](https://sandbowkids.com/games/rainbow-piano/): Tap the rainbow bars to make music and hear the color names. Play Twinkle Twinkle step by step. Free piano game for kids 2–6. Practices: colors and sounds together; following a sequence; rhythm and listening. One round: about 2–5 minutes. Embed: https://sandbowkids.com/games/embed/rainbow-piano/

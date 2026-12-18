@@ -121,7 +121,7 @@
   };
   function gate() {
     var b = document.getElementById('gateBtn'); if (!b) return; var tm = null, bar = b.querySelector('i');
-    function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); location.href = SB.gateTo; } }, 2000); }
+    function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); var u = SB.gateTo; if (C.embed) { u = location.origin + u; window.open(u, '_blank', 'noopener'); } else location.href = u; } }, 2000); }
     function up() { clearTimeout(tm); bar.style.transition = 'none'; bar.style.width = '0'; }
     b.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, up); });
   }
@@ -145,9 +145,9 @@
     try { fetch(C.track + C.game + '/' + evt + '/', { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () {}); } catch (e) {}
   };
   /* engaged time: counts only visible seconds after the first tap -> buckets 30 s / 2 min / 5 min / 10 min (how long kids really play) */
-  SB.EVENTS = ['open', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
+  SB.EVENTS = ['open', 'embed', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
   document.addEventListener('DOMContentLoaded', function () {
-    SB.track('open'); var secs = 0, on = false, B = { 30: 't30', 120: 't120', 300: 't300', 600: 't600' };
+    SB.track('open'); if (C.embed) SB.track('embed'); var secs = 0, on = false, B = { 30: 't30', 120: 't120', 300: 't300', 600: 't600' };
     document.addEventListener('pointerdown', function () { if (on) return; on = true; SB.track('play');
       setInterval(function () { if (document.hidden) return; secs++; if (B[secs]) SB.track(B[secs]); }, 1000); }, { capture: true });
   });
