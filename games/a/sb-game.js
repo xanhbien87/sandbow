@@ -16,6 +16,7 @@
   /* ---------------- audio ---------------- */
   var ac = null, master = null, musicGain = null;
   function ctx() {
+    if (document.hidden) return null;   /* B05: a hidden tab makes no new sound at all (timers, game loops, music) */
     if (!ac) {
       try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
       master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
@@ -87,16 +88,17 @@
     stop: function () { if (!mTimer) return; clearInterval(mTimer); mTimer = null; if (ac) musicGain.gain.setTargetAtTime(0, ac.currentTime, 0.2); },
     duck: function (ms) { if (!ac || !mTimer) return; musicGain.gain.setTargetAtTime(0.08, ac.currentTime, 0.05); setTimeout(function () { if (mTimer) musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.3); }, ms || 1200); }
   };
-  document.addEventListener('visibilitychange', function () { if (document.hidden) SB.music.stop(); else if (SB.unlocked) SB.music.start(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { SB.music.stop(); try { speechSynthesis.cancel(); } catch (e) {} } else if (SB.unlocked) SB.music.start(); });
 
   /* ---------------- voice (device speech; production can swap in recorded mp3 per colour) ---------------- */
   var voice = null;
   function pickVoice() { try { var vs = speechSynthesis.getVoices(), L = (C.voice || 'en-US').toLowerCase(), p = L.split('-')[0];
     voice = vs.filter(function (v) { return v.lang.toLowerCase() === L; })[0] || vs.filter(function (v) { return v.lang.toLowerCase().indexOf(p) === 0; })[0] || null; } catch (e) {} }
   try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+  SB.reveal = function () { if (document.body.classList.contains('sb-more')) return; document.body.classList.add('sb-more'); };
   SB.say = function (txt, bubble) {
     if (bubble !== false) SB.bubble(txt);
-    if (!SB.sound) return; try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
+    if (!SB.sound || document.hidden) return; try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
       speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {}
   };
   SB.bubble = function (txt) { var b = document.getElementById('bubble'); if (!b) return; if (b.textContent !== txt) { b.textContent = txt; var lr = document.getElementById('sr'); if (lr) lr.textContent = txt; } b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };

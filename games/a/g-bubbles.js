@@ -8,7 +8,7 @@
   var field = document.createElement('div'); field.style.cssText = 'position:relative;flex:1;overflow:hidden;border-radius:24px'; stage.appendChild(field);
   dock.innerHTML = '<div id="tg" style="display:flex;align-items:center;gap:10px;font:700 1.3rem var(--f-head)"></div><div class="meter"><i id="m"></i></div>';
   function pickTarget() { target = SB.rand(POOL.slice(0, 4 + Math.min(level, 3))); var c = SB.color(target);
-    document.getElementById('tg').innerHTML = ''; var sw = SB.swatch(target, function () { SB.say(SB.t('popTarget', { c: c.inline })); }, 52); document.getElementById('tg').appendChild(sw);
+    document.getElementById('tg').innerHTML = ''; var sw = SB.swatch(target, function () { SB.say(SB.t('popTarget', { c: c.inline })); }, 72); document.getElementById('tg').appendChild(sw);
     document.getElementById('tg').appendChild(document.createTextNode(c.name)); SB.say(SB.t('popTarget', { c: c.inline })); }
   function spawn() {
     if (document.hidden) return; var k = Math.random() < 0.45 ? target : SB.rand(POOL.slice(0, 4 + Math.min(level, 3))), c = SB.color(k), s = 70 + Math.random() * 40;

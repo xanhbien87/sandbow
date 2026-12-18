@@ -1,6 +1,6 @@
 /* Sandbow games service worker (scope /games/): makes the 10 games installable and playable offline.
    Stores only our own files in the browser cache. No data, no tracking: requests outside /games/ (e.g. /e/ counts) pass straight through. */
-var V = 'sbg-99cdfb391f';
+var V = 'sbg-a70ace2f99';
 var PRE = ["/games/", "/img/sandbow-logo.png", "/games/a/g-bubbles.js", "/games/a/g-dressup.js", "/games/a/g-match.js", "/games/a/g-memory.js", "/games/a/g-mix.js", "/games/a/g-peel.js", "/games/a/g-piano.js", "/games/a/g-puzzle.js", "/games/a/g-sand.js", "/games/a/g-slice.js", "/games/a/sand-black.webp", "/games/a/sand-blue.webp", "/games/a/sand-brown.webp", "/games/a/sand-green.webp", "/games/a/sand-grey.webp", "/games/a/sand-lightblue.webp", "/games/a/sand-orange.webp", "/games/a/sand-pink.webp", "/games/a/sand-purple.webp", "/games/a/sand-red.webp", "/games/a/sand-white.webp", "/games/a/sand-yellow.webp", "/games/a/sb-game.css", "/games/a/sb-game.js", "/games/a/sb-hub.js"];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(PRE); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

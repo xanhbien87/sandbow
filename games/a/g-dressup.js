@@ -8,7 +8,7 @@
   sc.appendChild(brush); stage.appendChild(sc);
   var bx = brush.getContext('2d'), sel = null, pic, pi = 0, mode = 'sticker', added = 0;
   var tray = document.createElement('div'); tray.className = 'pics'; tray.style.maxWidth = '100%';
-  var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center';
+  var row = document.createElement('div'); row.className = 'later'; row.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center';
   row.innerHTML = '<button class="kb" id="bg" aria-label="' + SB.t('bigger') + '">➕</button><button class="kb" id="sm" aria-label="' + SB.t('smaller') + '">➖</button>' +
     '<button class="kb" id="rm" aria-label="' + SB.t('remove') + '">🗑</button><button class="kb" id="br" aria-pressed="false">✨ ' + SB.t('sparkle') + '</button>' +
     '<button class="kb blue" id="ok">⭐ ' + SB.t('done') + '</button><div class="pics" id="pics"></div>';
@@ -27,7 +27,7 @@
     sc.style.backgroundImage = 'url(' + C.assets + pic.art + ')'; size(); bx.clearRect(0, 0, brush.width, brush.height);
     SB.select(document.getElementById('pics'), document.getElementById('pics').children[i]);
     tray.innerHTML = ''; (C.stickers[pic.theme] || C.stickers.default).forEach(function (em) { var b = document.createElement('button'); b.type = 'button'; b.textContent = em;
-      b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; b.onclick = function () { add(em); }; tray.appendChild(b); });
+      b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; b.onclick = function () { add(em); SB.reveal(); }; if (tray.children.length >= 6) b.classList.add('later'); tray.appendChild(b); });
     SB.say(SB.t('dressHint')); }
   function add(em) { var s = document.createElement('div'); s.className = 'st'; s.textContent = em;
     s.style.cssText = 'position:absolute;left:' + (40 + Math.random() * 20) + '%;top:' + (35 + Math.random() * 20) + '%;transform:translate(-50%,-50%);font-size:' + (sc.clientWidth * 0.16) + 'px;font-size:16cqw;line-height:1;cursor:grab;filter:drop-shadow(0 3px 2px #0004);touch-action:none';

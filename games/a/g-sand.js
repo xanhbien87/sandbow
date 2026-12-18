@@ -6,8 +6,8 @@
   var cv = document.createElement('canvas'); cv.className = 'board'; cv.setAttribute('aria-label', SB.t('sandHint')); stage.appendChild(cv);
   var x = cv.getContext('2d', { willReadFrequently: true }), W, H, base, painted, total, col = 'red', hist = [], pic, pi = 0, won = false;
   var pal = document.createElement('div'); pal.className = 'pal'; pal.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px';
-  ORDER.forEach(function (k, i) { var b = SB.swatch(k, function (kk, el) { col = kk; SB.select(pal, el); SB.sfx.tap(); SB.say(SB.color(kk).name); }); if (!i) b.setAttribute('aria-pressed', 'true'); pal.appendChild(b); });
-  var tools = document.createElement('div'); tools.style.cssText = 'display:flex;gap:10px;align-items:center;width:100%;max-width:760px';
+  ORDER.forEach(function (k, i) { var b = SB.swatch(k, function (kk, el) { col = kk; SB.select(pal, el); SB.sfx.tap(); SB.say(SB.color(kk).name); }); if (!i) b.setAttribute('aria-pressed', 'true'); if (i >= 6) b.classList.add('later'); pal.appendChild(b); });
+  var tools = document.createElement('div'); tools.className = 'later'; tools.style.cssText = 'display:flex;gap:10px;align-items:center;width:100%;max-width:760px';
   tools.innerHTML = '<button class="kb" id="undo" aria-label="' + SB.t('undo') + '">↶</button><div class="meter"><i id="m"></i></div><div class="pics" id="pics"></div>';
   dock.appendChild(pal); dock.appendChild(tools);
   SB.picker(document.getElementById('pics'), function (p, i) { load(i); });
@@ -30,7 +30,7 @@
   cv.addEventListener('pointerdown', function (e) { var q0 = SB.pt(cv, e); SB.haptic(6);
     /* INP: answer the tap at once (next paint), do the flood fill + pour just after it */
     var ex = e.clientX, ey = e.clientY; setTimeout(function () { pour(q0, ex, ey); }, 0); });
-  function pour(q, ex, ey) {
+  function pour(q, ex, ey) { SB.reveal();
     var sx = q[0], sy = q[1], reg = region(sx, sy);
     /* fat-finger help: a tap on a black line (or a speck) pours into the nearest real shape within ~6% of the picture */
     for (var rad = 6, lim = W * 0.06; reg.length < 60 && rad <= lim; rad += 6) for (var a = 0; a < 8 && reg.length < 60; a++) {
