@@ -1,0 +1,42 @@
+/* Picture puzzle from our sand paintings: drag each piece to its place; it snaps when close. 2x2 -> 2x3 -> 3x3 -> 3x4. */
+(function () {
+  'use strict';
+  var C = SB.cfg, stage = document.getElementById('stage'), dock = document.getElementById('dock'), LV = [[2, 2], [2, 3], [3, 3], [3, 4]], lv = 0, pic, pi = 0, placed = 0, total;
+  var board = document.createElement('div'); board.className = 'board'; board.style.cssText += ';position:relative;background:#fff'; stage.appendChild(board);
+  var ghost = document.createElement('div'); ghost.style.cssText = 'position:absolute;inset:0;background:center/cover;opacity:.18;border-radius:18px'; board.appendChild(ghost);
+  dock.innerHTML = '<div style="font:700 1.2rem var(--f-head)" id="lvl"></div><div class="pics" id="pics"></div>';
+  SB.picker(document.getElementById('pics'), function (p, i) { pi = i; build(); });
+  function build() {
+    pic = C.pics[pi]; SB.select(document.getElementById('pics'), document.getElementById('pics').children[pi]);
+    var r = pic.ar || 0.75, port = stage.clientHeight > stage.clientWidth * 1.1, maxH = port ? stage.clientHeight * 0.6 : stage.clientHeight - 30, maxW = port ? stage.clientWidth - 30 : Math.min(stage.clientWidth * 0.62, stage.clientWidth - 160), h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; }
+    board.style.width = w + 'px'; board.style.height = h + 'px'; board.style.marginRight = port ? '' : 'auto'; board.style.alignSelf = port ? 'flex-start' : ''; [].slice.call(board.querySelectorAll('.pz')).forEach(function (n) { n.remove(); });
+    ghost.style.backgroundImage = 'url(' + C.assets + pic.art + ')';
+    var g = LV[lv], rows = g[1], cols = g[0], pw = w / cols, ph = h / rows; total = rows * cols; placed = 0;
+    document.getElementById('lvl').textContent = SB.t('level', { n: lv + 1 });
+    var br = board.getBoundingClientRect(), sr = stage.getBoundingClientRect(), slots = [];
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) slots.push([x, y]);
+    SB.shuffle(slots).forEach(function (s, i) {
+      var el = document.createElement('div'); el.className = 'pz';
+      el.style.cssText = 'position:absolute;width:' + pw + 'px;height:' + ph + 'px;background:url(' + C.assets + pic.art + ') ' + (-s[0] * pw) + 'px ' + (-s[1] * ph) + 'px/' + w + 'px ' + h + 'px;border-radius:10px;box-shadow:0 0 0 3px #fff,0 6px 10px #0003;cursor:grab;touch-action:none;transition:transform .15s';
+      var tx = w + 14 + Math.random() * Math.max(10, sr.right - br.right - pw - 30), ty = Math.random() * (h - ph);
+      if (port || sr.right - br.right < pw + 20) { tx = (i % cols) * (stage.clientWidth - 30 - pw) / Math.max(1, cols - 1) - (stage.clientWidth - 30 - w) / 2 + Math.random() * 8; ty = h + 14 + Math.random() * Math.max(4, sr.bottom - br.bottom - ph - 24); }
+      el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.style.zIndex = 2 + i; board.appendChild(el); drag(el, s[0] * pw, s[1] * ph);
+    });
+    SB.say(SB.t('puzzleHint'));
+  }
+  function drag(el, gx, gy) {
+    el.addEventListener('pointerdown', function (e) { if (el.dataset.ok) return; SB.grab(el, e); el.style.zIndex = 99; el.style.transform = 'scale(1.06)'; SB.sfx.tap();
+      var ox = e.clientX - parseFloat(el.style.left), oy = e.clientY - parseFloat(el.style.top);
+      function mv(ev) { el.style.left = (ev.clientX - ox) + 'px'; el.style.top = (ev.clientY - oy) + 'px'; }
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerup', function () { el.removeEventListener('pointermove', mv); el.style.transform = '';
+        var dx = parseFloat(el.style.left) - gx, dy = parseFloat(el.style.top) - gy, tol = Math.max(30, parseFloat(el.style.width) * 0.3);
+        if (Math.abs(dx) < tol && Math.abs(dy) < tol) { el.style.left = gx + 'px'; el.style.top = gy + 'px'; el.style.zIndex = 1; el.style.boxShadow = 'none'; el.dataset.ok = 1; el.style.cursor = 'default';
+          var a = SB.at(el); SB.stars(a[0], a[1], 5); SB.sfx.chime(); placed++;
+          if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 500); }
+        } else SB.sfx.oops(); }, { once: true });
+      e.preventDefault(); });
+  }
+  addEventListener('resize', function () { clearTimeout(build.t); build.t = setTimeout(build, 300); });
+  build();
+})();

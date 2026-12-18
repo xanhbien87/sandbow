@@ -1,0 +1,51 @@
+/* Satisfying sand cutting: a block of colourful sand stripes; swipe down across it to cut a slice, which tips and falls.
+   Each slice shows one colour and says its name. */
+(function () {
+  'use strict';
+  var stage = document.getElementById('stage'), dock = document.getElementById('dock');
+  var cv = document.createElement('canvas'); cv.className = 'board'; cv.style.background = '#E9DDC8'; stage.appendChild(cv);
+  var PORT = stage.clientHeight > stage.clientWidth * 1.1; cv.width = PORT ? 600 : 900; cv.height = PORT ? 820 : 620;
+  var x = cv.getContext('2d'), POOL = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'lightblue'];
+  var block, falling = [], crumbs = [], knife = null, cuts = 0, round = 0, SL = PORT ? 62 : 46, Y0 = PORT ? 230 : 190, BH = PORT ? 440 : 300, X0 = PORT ? 70 : 170;
+  dock.innerHTML = '<button class="kb big" id="newb">🔄 ' + SB.t('newBlock') + '</button>';
+  function grain(c, seed) { var g = document.createElement('canvas'); g.width = 64; g.height = 64; var q = g.getContext('2d'), rgb = SB.color(c).rgb;
+    q.fillStyle = 'rgb(' + rgb + ')'; q.fillRect(0, 0, 64, 64); for (var i = 0; i < 700; i++) { var v = (Math.random() * 50 - 25) | 0; q.fillStyle = 'rgb(' + (rgb[0] + v) + ',' + (rgb[1] + v) + ',' + (rgb[2] + v) + ')'; q.fillRect(Math.random() * 64, Math.random() * 64, 2, 2); }
+    return x.createPattern(g, 'repeat'); }
+  function newBlock() {
+    var cols = SB.shuffle(POOL).slice(0, PORT ? 4 + (round % 2) : 4 + (round % 3)), stripes = [], X = X0;
+    cols.forEach(function (c) { var w = SL * (1 + (Math.random() < 0.5 ? 1 : 0)); stripes.push({ c: c, x: X, w: w, pat: grain(c) }); X += w; });
+    block = { x0: X0, x1: X, stripes: stripes }; cuts = 0; round++; SB.say(SB.t('sliceHint'));
+  }
+  function draw() {
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.fillStyle = '#C9B48F'; x.fillRect(0, Y0 + BH, cv.width, cv.height); // tray
+    x.fillStyle = '#0001'; x.fillRect(block.x0 + 8, Y0 + BH, block.x1 - block.x0, 14);
+    block.stripes.forEach(function (s) { var a = Math.max(s.x, block.x0), b = s.x + s.w; if (b <= a) return; x.fillStyle = s.pat; x.fillRect(a, Y0, b - a, BH); });
+    x.strokeStyle = '#0002'; x.lineWidth = 2; if (block.x1 > block.x0) x.strokeRect(block.x0, Y0, block.x1 - block.x0, BH);
+    falling.forEach(function (f) { x.save(); x.translate(f.x, Y0 + BH); x.rotate(-f.r); x.fillStyle = f.pat; x.fillRect(0, -BH, f.w, BH); x.strokeStyle = '#0002'; x.strokeRect(0, -BH, f.w, BH); x.restore(); });
+    crumbs.forEach(function (p) { x.fillStyle = p.c; x.fillRect(p.x, p.y, 4, 4); });
+    if (knife) { x.strokeStyle = '#fff'; x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(knife[0][0], knife[0][1]); x.lineTo(knife[1][0], knife[1][1]); x.stroke(); x.strokeStyle = '#9aa'; x.lineWidth = 3; x.stroke(); }
+  }
+  function tick() {
+    falling.forEach(function (f) { f.r = Math.min(Math.PI / 2, f.r + f.vr); f.vr += 0.004; if (f.r >= Math.PI / 2) f.t++; });
+    falling = falling.filter(function (f) { return f.t < 40; });
+    crumbs.forEach(function (p) { p.vy += 0.4; p.x += p.vx; p.y += p.vy; }); crumbs = crumbs.filter(function (p) { return p.y < cv.height; });
+    draw(); requestAnimationFrame(tick);
+  }
+  function cut() {
+    if (block.x1 - block.x0 < 10) return;
+    var s = block.stripes.filter(function (s) { return s.x + s.w > block.x0; })[0], w = Math.min(SL, block.x1 - block.x0);
+    falling.push({ x: block.x0 - 0, w: w, r: 0, vr: 0.02, pat: s.pat, t: 0 }); block.x0 += w;
+    for (var i = 0; i < 26; i++) crumbs.push({ x: block.x0 - Math.random() * w, y: Y0 + Math.random() * BH, vx: -Math.random() * 3, vy: -Math.random() * 3, c: SB.color(s.c).hex });
+        SB.sfx.squish(); SB.say(SB.color(s.c).name); cuts++; SB.track('cut', 3);
+    if (block.x1 - block.x0 < 10) setTimeout(function () { SB.win({ msg: SB.t('sliceDone'), emoji: '🔪', again: newBlock, next: newBlock, video: (SB.cfg.pics[0] || {}).video }); }, 700);
+  }
+  var start = null;
+  cv.addEventListener('pointerdown', function (e) { start = SB.pt(cv, e); knife = [start, start]; SB.grab(cv, e); });
+  cv.addEventListener('pointermove', function (e) { if (!start) return; var p = SB.pt(cv, e); knife = [start, p];
+    if (Math.abs(p[1] - start[1]) > BH * 0.6 && p[1] > Y0 + BH * 0.5) { cut(); start = null; setTimeout(function () { knife = null; }, 120); } });
+  cv.addEventListener('pointerup', function () { if (start && knife && Math.abs(knife[1][1] - knife[0][1]) < 15) cut(); start = null; knife = null; });
+  document.getElementById('newb').onclick = function () { SB.sfx.tap(); newBlock(); };
+  function fit() { SB.fit(cv, stage.clientWidth - 24, stage.clientHeight - 24); } addEventListener('resize', fit);
+  newBlock(); fit(); tick();
+})();

@@ -1,0 +1,23 @@
+/* Rainbow xylophone: 8 coloured bars, each a note and a colour name. "Play a song" lights the bars of a public-domain tune
+   (Twinkle Twinkle) one by one for the child to follow; finishing the song is a win. */
+(function () {
+  'use strict';
+  var stage = document.getElementById('stage'), dock = document.getElementById('dock');
+  var BARS = ['red', 'orange', 'yellow', 'green', 'lightblue', 'blue', 'purple', 'pink'], said = {}, song = null, pos = 0;
+  var SONG = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];
+  var host = document.createElement('div'); host.style.cssText = 'display:flex;gap:clamp(6px,1.6vw,14px);align-items:center;justify-content:center;width:100%;max-width:900px;height:min(70%,360px)'; stage.appendChild(host);
+  BARS.forEach(function (k, i) { var b = document.createElement('button'), c = SB.color(k); b.type = 'button'; b.setAttribute('aria-label', c.name);
+    b.style.cssText = 'all:unset;cursor:pointer;flex:1;height:' + (100 - i * 6) + '%;border-radius:18px;background:' + (SB.cfg.swatch[k] ? 'url(' + SB.cfg.assets + SB.cfg.swatch[k] + ') center/cover,' : '') + c.hex + ';box-shadow:inset 0 0 0 4px #fff6,0 6px 0 #0003;position:relative;transition:transform .08s';
+    b.innerHTML = '<span style="position:absolute;left:50%;top:14%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff9"></span><span style="position:absolute;left:50%;bottom:14%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff9"></span>';
+    b.onpointerdown = function (e) { e.preventDefault(); hit(i, b, e); }; host.appendChild(b); });
+  dock.innerHTML = '<button class="kb big blue" id="song">🎵 ' + SB.t('playSong') + '</button>';
+  function hit(i, b, e) {
+    SB.sfx.note(i); b.style.transform = 'translateY(6px) scale(.97)'; setTimeout(function () { b.style.transform = ''; }, 120); SB.stars(e.clientX, e.clientY, 3, ['🎵', '🎶']); SB.track('note', 3);
+    var k = BARS[i], now = Date.now(); if (!said[k] || now - said[k] > 2500) { said[k] = now; SB.bubble(SB.color(k).name); }
+    if (song) { if (i === SONG[pos]) { pos++; light(); if (pos >= SONG.length) { song = null; setTimeout(function () { SB.win({ msg: SB.t('songDone'), emoji: '🎹', again: start, next: start, video: (SB.cfg.pics[0] || {}).video }); }, 500); } } }
+  }
+  function light() { [].forEach.call(host.children, function (b, j) { b.style.outline = song && j === SONG[pos] ? '6px solid #fff' : ''; b.style.animation = song && j === SONG[pos] ? 'wob .6s infinite' : ''; }); }
+  function start() { song = true; pos = 0; SB.music.stop(); SB.say(SB.t('songHint')); light(); }
+  document.getElementById('song').onclick = start;
+  SB.bubble(SB.t('pianoHint'));
+})();

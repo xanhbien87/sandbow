@@ -1,31 +1,41 @@
 User-agent: GPTBot
 Allow: /
+Disallow: /e/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /e/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /e/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /e/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /e/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /e/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /e/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /e/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /e/
 
 User-agent: *
 Allow: /
+Disallow: /e/
 
 Sitemap: https://sandbowkids.com/sitemap.xml

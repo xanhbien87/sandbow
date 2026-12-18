@@ -1,0 +1,170 @@
+/* Sandbow game engine (shared by every game). Plain JS, no libraries, no network after load, no cookies or storage.
+   Music and sound effects are synthesised with WebAudio: no audio files, no licences needed. Tunes are public-domain
+   nursery melodies (Twinkle Twinkle / "Ah vous dirai-je, maman", Frère Jacques, Brahms' Lullaby).
+   Config comes from window.SBG (written by tools/games_make.py). */
+(function () {
+  'use strict';
+  var C = window.SBG || {}, T = C.t || {}, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SB = window.SB = { cfg: C, t: function (k, v) { var s = T[k] || k; for (var x in (v || {})) s = s.split('{' + x + '}').join(v[x]); return cap(s); } };
+  function cap(s) { return s.replace(/^([¡¿«"\s]*)(\p{L})/u, function (m, a, b) { return a + b.toUpperCase(); }); }
+  SB.cap = cap;
+  SB.color = function (k) { return (C.colors || {})[k] || { name: k, inline: k, hex: '#999', rgb: [153, 153, 153] }; };
+  SB.rand = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  SB.shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  SB.sound = true; SB.musicOn = C.music !== false;
+
+  /* ---------------- audio ---------------- */
+  var ac = null, master = null, musicGain = null;
+  function ctx() {
+    if (!ac) {
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+      musicGain = ac.createGain(); musicGain.gain.value = 0.0; musicGain.connect(master);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(f, t0, dur, type, vol, dest, slide) {
+    var a = ctx(); if (!a) return; var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(t0, dur, vol, hp, lp) {
+    var a = ctx(); if (!a) return; var n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.35 ? 1 : 0.3) * Math.min(1, i / 1500) * Math.min(1, (n - i) / 3000);
+    var s = a.createBufferSource(), f1 = a.createBiquadFilter(), f2 = a.createBiquadFilter(), g = a.createGain();
+    f1.type = 'highpass'; f1.frequency.value = hp || 2000; f2.type = 'lowpass'; f2.frequency.value = lp || 12000; g.gain.value = vol || 0.15;
+    s.buffer = b; s.connect(f1); f1.connect(f2); f2.connect(g); g.connect(master); s.start(t0);
+  }
+  var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+  SB.sfx = {
+    pop: function () { if (!SB.sound || !ctx()) return; tone(700 + Math.random() * 300, ac.currentTime, 0.12, 'sine', 0.3, null, 180); },
+    tap: function () { if (!SB.sound || !ctx()) return; tone(880, ac.currentTime, 0.06, 'triangle', 0.12); },
+    chime: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; [1046.5, 1318.5, 1568].forEach(function (f, i) { tone(f, t + i * 0.07, 0.35, 'sine', 0.13); }); },
+    win: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, t + i * 0.11, 0.5, 'triangle', 0.16); }); },
+    oops: function () { if (!SB.sound || !ctx()) return; tone(330, ac.currentTime, 0.25, 'triangle', 0.12, null, 220); },
+    pour: function (ms) { if (!SB.sound || !ctx()) return; noise(ac.currentTime, (ms || 600) / 1000, 0.16, 2500); },
+    squish: function () { if (!SB.sound || !ctx()) return; noise(ac.currentTime, 0.28, 0.3, 200, 1800); tone(160, ac.currentTime, 0.2, 'sine', 0.15, null, 90); },
+    note: function (i) { if (!SB.sound || !ctx()) return; var f = PENTA[i % PENTA.length]; tone(f, ac.currentTime, 0.9, 'sine', 0.22); tone(f * 2, ac.currentTime, 0.4, 'sine', 0.05); },
+    sparkle: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; for (var i = 0; i < 4; i++) tone(1800 + Math.random() * 1400, t + i * 0.04, 0.15, 'sine', 0.05); }
+  };
+
+  /* ---------------- background music (public-domain tunes, music-box timbre) ---------------- */
+  var N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880 };
+  var TUNES = [
+    // Twinkle Twinkle (PD)
+    'C5 1 C5 1 G5 1 G5 1 A5 1 A5 1 G5 2 F5 1 F5 1 E5 1 E5 1 D5 1 D5 1 C5 2 G5 1 G5 1 F5 1 F5 1 E5 1 E5 1 D5 2 G5 1 G5 1 F5 1 F5 1 E5 1 E5 1 D5 2',
+    // Frère Jacques (PD)
+    'C5 1 D5 1 E5 1 C5 1 C5 1 D5 1 E5 1 C5 1 E5 1 F5 1 G5 2 E5 1 F5 1 G5 2 G5 .5 A5 .5 G5 .5 F5 .5 E5 1 C5 1 G5 .5 A5 .5 G5 .5 F5 .5 E5 1 C5 1 C5 1 G4 1 C5 2 C5 1 G4 1 C5 2',
+    // Brahms' Lullaby (PD), simplified
+    'E5 .5 E5 .5 G5 1.5 E5 .5 E5 .5 G5 1.5 E5 .5 G5 .5 C5 1 B4 1.5 A4 .5 A4 1 G4 1 D5 .5 E5 .5 F5 1 D5 1 D5 .5 E5 .5 F5 1.5 D5 .5 F5 .5 B4 .5 A4 .5 G4 .5 B4 1 C5 2'
+  ].map(function (s) { var a = s.split(' '), r = []; for (var i = 0; i < a.length; i += 2) r.push([N[a[i]], parseFloat(a[i + 1])]); return r; });
+  var mTimer = null, mTune = 0, mIdx = 0, mNext = 0, BEAT = 0.42;
+  function schedule() {
+    if (!ac) return;
+    while (mNext < ac.currentTime + 0.3) {
+      var tune = TUNES[mTune], n = tune[mIdx];
+      tone(n[0], mNext, Math.max(0.25, n[1] * BEAT * 1.6), 'sine', 0.22, musicGain);
+      tone(n[0] * 2, mNext, 0.18, 'sine', 0.04, musicGain);                       // music-box "ting"
+      if (mIdx % 4 === 0) tone(n[0] / 4, mNext, BEAT * 2, 'triangle', 0.10, musicGain); // soft bass
+      mNext += n[1] * BEAT; mIdx++;
+      if (mIdx >= tune.length) { mIdx = 0; mTune = (mTune + 1) % TUNES.length; mNext += BEAT * 2; }
+    }
+  }
+  SB.music = {
+    start: function () { if (!SB.musicOn || !ctx() || mTimer) return; musicGain.gain.cancelScheduledValues(ac.currentTime); musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.6); mNext = ac.currentTime + 0.1; mTimer = setInterval(schedule, 100); },
+    stop: function () { if (!mTimer) return; clearInterval(mTimer); mTimer = null; if (ac) musicGain.gain.setTargetAtTime(0, ac.currentTime, 0.2); },
+    duck: function (ms) { if (!ac || !mTimer) return; musicGain.gain.setTargetAtTime(0.08, ac.currentTime, 0.05); setTimeout(function () { if (mTimer) musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.3); }, ms || 1200); }
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) SB.music.stop(); });
+
+  /* ---------------- voice (device speech; production can swap in recorded mp3 per colour) ---------------- */
+  var voice = null;
+  function pickVoice() { try { var vs = speechSynthesis.getVoices(), L = (C.voice || 'en-US').toLowerCase(), p = L.split('-')[0];
+    voice = vs.filter(function (v) { return v.lang.toLowerCase() === L; })[0] || vs.filter(function (v) { return v.lang.toLowerCase().indexOf(p) === 0; })[0] || null; } catch (e) {} }
+  try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+  SB.say = function (txt, bubble) {
+    if (bubble !== false) SB.bubble(txt);
+    if (!SB.sound) return; try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
+      speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {}
+  };
+  SB.bubble = function (txt) { var b = document.getElementById('bubble'); if (!b) return; b.textContent = txt; b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
+
+  /* ---------------- effects ---------------- */
+  var fx = document.createElement('div'); fx.className = 'fx'; fx.setAttribute('aria-hidden', 'true');
+  document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(fx); });
+  var COLS = ['#E84A3C', '#F7922E', '#FFCB2E', '#4CB963', '#3A9BE8', '#5B5FD6', '#B45CC8', '#F36AA7'];
+  function particles(x, y, n, make, spread, life) {
+    if (REDUCED) return; var ps = [];
+    for (var i = 0; i < n; i++) { var el = make(i); fx.appendChild(el); var a = Math.random() * Math.PI * 2, v = (spread || 8) * (0.4 + Math.random());
+      ps.push({ el: el, x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (spread || 8) * 0.8, r: Math.random() * 360, vr: Math.random() * 20 - 10 }); }
+    var t0 = performance.now(), L = life || 1400;
+    (function step(now) { var k = (now - t0) / L; ps.forEach(function (p) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        p.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + p.r + 'deg)'; p.el.style.opacity = String(Math.max(0, 1 - k)); });
+      if (k < 1) requestAnimationFrame(step); else ps.forEach(function (p) { p.el.remove(); }); })(t0);
+  }
+  SB.confetti = function (x, y, n) { if (x == null) { x = innerWidth / 2; y = innerHeight / 3; }
+    particles(x, y, n || 60, function (i) { var b = document.createElement('b'); b.style.background = COLS[i % COLS.length]; if (i % 3 === 0) b.style.borderRadius = '50%'; return b; }, 11, 1800); };
+  SB.stars = function (x, y, n, chars) { particles(x, y, n || 8, function (i) { var s = document.createElement('s'); s.textContent = (chars || ['✨', '⭐', '🌟'])[i % (chars || [0, 0, 0]).length]; return s; }, 6, 1000); };
+  SB.grab = function (el, e) { try { el.setPointerCapture(e.pointerId); } catch (x) {} };
+  SB.at = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+  /* ---------------- win screen + parent gate ---------------- */
+  SB.win = function (o) {
+    o = o || {}; SB.track('win', 5); SB.sfx.win(); SB.confetti(); setTimeout(function () { SB.confetti(innerWidth * 0.25, innerHeight * 0.4, 30); SB.confetti(innerWidth * 0.75, innerHeight * 0.4, 30); }, 350);
+    var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); w.querySelector('.big').textContent = o.emoji || '🎉';
+    w.querySelector('.again').onclick = function () { SB.track('again', 3); w.classList.remove('on'); (o.again || function () {})(); };
+    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); w.classList.remove('on'); o.next(); };
+    var gl = w.querySelector('.gate'); gl.style.display = o.video ? '' : 'none'; SB.gateTo = o.video;
+    w.classList.add('on'); SB.say(o.msg || SB.t('great'), false);
+  };
+  function gate() {
+    var b = document.getElementById('gateBtn'); if (!b) return; var tm = null, bar = b.querySelector('i');
+    function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); location.href = SB.gateTo; } }, 2000); }
+    function up() { clearTimeout(tm); bar.style.transition = 'none'; bar.style.width = '0'; }
+    b.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, up); });
+  }
+
+  /* ---------------- toggles + first-tap audio unlock ---------------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    var m = document.getElementById('musicBtn'), s = document.getElementById('soundBtn');
+    if (m) m.onclick = function () { SB.musicOn = !SB.musicOn; m.setAttribute('aria-pressed', SB.musicOn); SB.musicOn ? SB.music.start() : (SB.music.stop(), SB.track('music_off')); };
+    if (s) s.onclick = function () { SB.sound = !SB.sound; s.setAttribute('aria-pressed', SB.sound); if (!SB.sound) { SB.track('sound_off'); try { speechSynthesis.cancel(); } catch (e) {} } };
+    var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = true; ctx(); SB.music.start(); }, { capture: true });
+    gate();
+  });
+
+  /* ---------------- aggregate, anonymous event counts (COPPA-safe) ----------------
+     Off unless SBG.track is set (e.g. "/e/"). Sends a same-origin GET to /e/<game>/<event>/ with no cookie, no id, no referrer,
+     nothing about the device. Counted as paths in Cloudflare's server-side analytics (aggregate only). Each event at most
+     `cap` times per page view so a toddler mashing the screen cannot inflate numbers. */
+  var sent = {};
+  SB.track = function (evt, cap) {
+    if (!C.track || !C.game) return; var k = evt; sent[k] = (sent[k] || 0) + 1; if (sent[k] > (cap || 1)) return;
+    try { fetch(C.track + C.game + '/' + evt + '/', { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () {}); } catch (e) {}
+  };
+  /* engaged time: counts only visible seconds after the first tap -> buckets 30 s / 2 min / 5 min / 10 min (how long kids really play) */
+  SB.EVENTS = ['open', 'play', 't30', 't120', 't300', 't600', 'win', 'again', 'next', 'video', 'music_off', 'sound_off'];
+  document.addEventListener('DOMContentLoaded', function () {
+    SB.track('open'); var secs = 0, on = false, B = { 30: 't30', 120: 't120', 300: 't300', 600: 't600' };
+    document.addEventListener('pointerdown', function () { if (on) return; on = true; SB.track('play');
+      setInterval(function () { if (document.hidden) return; secs++; if (B[secs]) SB.track(B[secs]); }, 1000); }, { capture: true });
+  });
+
+  /* ---------------- helpers for games ---------------- */
+  SB.swatch = function (k, onPick, size) {
+    var b = document.createElement('button'), c = SB.color(k); b.className = 'sw'; b.type = 'button'; b.setAttribute('aria-label', c.name);
+    if (C.swatch && C.swatch[k]) b.style.backgroundImage = 'url(' + C.assets + C.swatch[k] + ')'; else b.style.background = c.hex;
+    if (size) { b.style.width = b.style.height = size + 'px'; }
+    b.onclick = function () { onPick(k, b); }; return b;
+  };
+  SB.picker = function (host, onPick) {
+    (C.pics || []).forEach(function (p, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.name);
+      b.style.backgroundImage = 'url(' + C.assets + (p.line || p.card) + ')'; b.onclick = function () { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === b); }); onPick(p, i); }; host.appendChild(b); });
+  };
+  SB.select = function (host, el) { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === el); }); };
+  SB.load = function (src) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = src; }); };
+  SB.fit = function (cv, maxW, maxH) { var r = Math.min(maxW / cv.width, maxH / cv.height, 1.6); cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px'; };
+  SB.pt = function (cv, e) { var r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) * cv.width / r.width), Math.floor((e.clientY - r.top) * cv.height / r.height)]; };
+})();
