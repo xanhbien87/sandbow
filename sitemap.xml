@@ -1,11 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://xanhbien87.github.io/sandbow/</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/xmas_tree.html</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/p2758_v6.html</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/xmas_reindeer.html</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/xmas_gingerbread.html</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/xmas_snowman.html</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/xmas_santa_waving.html</loc></url>
-<url><loc>https://xanhbien87.github.io/sandbow/xmas_santa_gift.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<url><loc>https://xanhbien87.github.io/sandbow/christmas-tree-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/christmas-tree-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/christmas-tree-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/christmas-tree-coloring-page.jpg</video:thumbnail_loc><video:title>Christmas Tree Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable christmas tree coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 8 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/AGBvs0svGP0</video:player_loc><video:duration>186</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/prince-and-princess-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/prince-and-princess-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/prince-and-princess-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/prince-and-princess-coloring-page.jpg</video:thumbnail_loc><video:title>Prince and Princess Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable prince and princess coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 8 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/n2sR0eHZH4o</video:player_loc><video:duration>209</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/reindeer-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/reindeer-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/reindeer-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/reindeer-coloring-page.jpg</video:thumbnail_loc><video:title>Reindeer Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable reindeer coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 6 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/oD_VtOwpD2w</video:player_loc><video:duration>199</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/gingerbread-man-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/gingerbread-man-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/gingerbread-man-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/gingerbread-man-coloring-page.jpg</video:thumbnail_loc><video:title>Gingerbread Man Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable gingerbread man coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 8 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/X8AP1ztaAow</video:player_loc><video:duration>200</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/snowman-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/snowman-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/snowman-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/snowman-coloring-page.jpg</video:thumbnail_loc><video:title>Snowman Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable snowman coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 7 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/NpJHuPUZwzM</video:player_loc><video:duration>157</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/santa-claus-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/santa-claus-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/santa-claus-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/santa-claus-coloring-page.jpg</video:thumbnail_loc><video:title>Santa Claus Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable santa claus coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 5 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/5deEVsUWoqM</video:player_loc><video:duration>158</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/santa-and-presents-coloring-page/</loc><lastmod>2026-12-18</lastmod>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/img/santa-and-presents-coloring-page.jpg</image:loc></image:image>
+<image:image><image:loc>https://xanhbien87.github.io/sandbow/color/santa-and-presents-coloring-page.png</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://xanhbien87.github.io/sandbow/img/santa-and-presents-coloring-page.jpg</video:thumbnail_loc><video:title>Santa and Presents Sand Painting: Learn Colors for Kids</video:title><video:description>Free printable santa and presents coloring page (Letter and A4 PDF) with a 3-minute sand painting video that names 8 colors. For ages 2–6.</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/wRsiZ-iqYp0</video:player_loc><video:duration>173</video:duration><video:family_friendly>yes</video:family_friendly></video:video>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/coloring-pages/</loc><lastmod>2026-12-18</lastmod>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/</loc><lastmod>2026-12-18</lastmod>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/about/</loc><lastmod>2026-12-18</lastmod>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/privacy/</loc><lastmod>2026-12-18</lastmod>
+</url>
+<url><loc>https://xanhbien87.github.io/sandbow/terms-of-use/</loc><lastmod>2026-12-18</lastmod>
+</url>
 </urlset>
