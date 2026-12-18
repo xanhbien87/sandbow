@@ -259,3 +259,11 @@
   SB.fit = function (cv, maxW, maxH) { var r = Math.min(maxW / cv.width, maxH / cv.height, 1.6); cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px'; };
   SB.pt = function (cv, e) { var r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) * cv.width / r.width), Math.floor((e.clientY - r.top) * cv.height / r.height)]; };
 })();
+/* the hint bubble sits centred over the stage (not the whole play area) and never wider than it: landscape phones put the dock beside the stage */
+(function () { function init() {
+  var b = document.getElementById('bubble'), st = document.getElementById('stage'); if (!b || !st || !window.ResizeObserver) return;
+  function place() { var p = b.offsetParent; if (!p) return; var sr = st.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    b.style.left = (sr.left - pr.left + sr.width / 2) + 'px'; b.style.setProperty('max-width', Math.max(160, sr.width - 16) + 'px', 'important'); }
+  new ResizeObserver(place).observe(st); addEventListener('resize', place); place(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

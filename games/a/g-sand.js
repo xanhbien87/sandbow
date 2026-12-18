@@ -6,7 +6,7 @@
   var cv = document.createElement('canvas'); cv.className = 'board'; cv.setAttribute('aria-label', SB.t('sandHint')); stage.appendChild(cv);
   var x = cv.getContext('2d', { willReadFrequently: true }), W, H, base, painted, total, col = 'red', hist = [], pic, pi = 0, won = false;
   var pal = document.createElement('div'); pal.className = 'pal'; pal.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px';
-  ORDER.forEach(function (k, i) { var b = SB.swatch(k, function (kk, el) { col = kk; SB.select(pal, el); SB.sfx.tap(); SB.say(SB.color(kk).name); }); if (!i) b.setAttribute('aria-pressed', 'true'); if (i >= 6) b.classList.add('later'); pal.appendChild(b); });
+  ORDER.forEach(function (k, i) { var b = SB.swatch(k, function (kk, el) { col = kk; SB.select(pal, el); SB.sfx.tap(); SB.say(SB.color(kk).name); }); if (!i) b.setAttribute('aria-pressed', 'true'); if (i >= 6) b.classList.add('later-x'); pal.appendChild(b); });
   var tools = document.createElement('div'); tools.className = 'later'; tools.style.cssText = 'display:flex;gap:10px;align-items:center;width:100%;max-width:760px';
   tools.innerHTML = '<button class="kb" id="undo" aria-label="' + SB.t('undo') + '">↶</button><div class="meter"><i id="m"></i></div><div class="pics" id="pics"></div>';
   dock.appendChild(pal); dock.appendChild(tools);
