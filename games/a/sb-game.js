@@ -121,7 +121,7 @@
   };
   function gate() {
     var b = document.getElementById('gateBtn'); if (!b) return; var tm = null, bar = b.querySelector('i');
-    function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); var u = SB.gateTo; if (C.embed) { u = location.origin + u; window.open(u, '_blank', 'noopener'); } else location.href = u; } }, 2000); }
+    function down(e) { e.preventDefault(); bar.style.transition = 'width 2s linear'; bar.style.width = '100%'; tm = setTimeout(function () { if (SB.gateTo) { SB.track('video'); var u = SB.gateTo; if (!/^https?:/.test(u) && C.embed) u = location.origin + u; if (C.embed || /^https?:/.test(u)) window.open(u, '_blank', 'noopener'); else location.href = u; } }, 2000); }
     function up() { clearTimeout(tm); bar.style.transition = 'none'; bar.style.width = '0'; }
     b.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, up); });
   }
@@ -131,7 +131,9 @@
     var m = document.getElementById('musicBtn'), s = document.getElementById('soundBtn');
     if (m) m.onclick = function () { SB.musicOn = !SB.musicOn; m.setAttribute('aria-pressed', SB.musicOn); SB.musicOn ? SB.music.start() : (SB.music.stop(), SB.track('music_off')); };
     if (s) s.onclick = function () { SB.sound = !SB.sound; s.setAttribute('aria-pressed', SB.sound); if (!SB.sound) { SB.track('sound_off'); try { speechSynthesis.cancel(); } catch (e) {} } };
-    var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = true; ctx(); SB.music.start(); }, { capture: true });
+    var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = true; ctx(); SB.music.start();
+      var bb = document.getElementById('bubble'); if (bb && bb.textContent) setTimeout(function () { SB.say(bb.textContent, false); }, 150); }, { capture: true });
+    var bub = document.getElementById('bubble'); if (bub) bub.addEventListener('click', function () { if (bub.textContent) SB.say(bub.textContent, false); });
     gate();
   });
 

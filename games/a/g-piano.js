@@ -6,9 +6,12 @@
   var BARS = ['red', 'orange', 'yellow', 'green', 'lightblue', 'blue', 'purple', 'pink'], said = {}, song = null, pos = 0;
   var SONG = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];
   var host = document.createElement('div'); host.style.cssText = 'display:flex;gap:clamp(6px,1.6vw,14px);align-items:center;justify-content:center;width:100%;max-width:900px;height:min(70%,360px)'; stage.appendChild(host);
+  var PORT = stage.clientHeight > stage.clientWidth * 1.1;   // narrow phones: bars stacked as a vertical xylophone, each full width (>= 48 px targets)
+  if (PORT) { host.style.flexDirection = 'column'; host.style.height = 'min(86%,620px)'; host.style.gap = '6px'; }
   BARS.forEach(function (k, i) { var b = document.createElement('button'), c = SB.color(k); b.type = 'button'; b.setAttribute('aria-label', c.name);
     b.style.cssText = 'all:unset;cursor:pointer;flex:1;height:' + (100 - i * 6) + '%;border-radius:18px;background:' + (SB.cfg.swatch[k] ? 'url(' + SB.cfg.assets + SB.cfg.swatch[k] + ') center/cover,' : '') + c.hex + ';box-shadow:inset 0 0 0 4px #fff6,0 6px 0 #0003;position:relative;transition:transform .08s';
     b.innerHTML = '<span style="position:absolute;left:50%;top:14%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff9"></span><span style="position:absolute;left:50%;bottom:14%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff9"></span>';
+    if (PORT) { b.style.height = 'auto'; b.style.width = (100 - i * 5) + '%'; b.style.minHeight = '40px'; [].forEach.call(b.children, function (d, j) { d.style.top = '50%'; d.style.marginTop = '-7px'; d.style.left = j ? 'auto' : '8%'; d.style.right = j ? '8%' : 'auto'; d.style.bottom = 'auto'; d.style.marginLeft = '0'; }); }
     b.onpointerdown = function (e) { e.preventDefault(); hit(i, b, e); }; host.appendChild(b); });
   dock.innerHTML = '<button class="kb big blue" id="song">🎵 ' + SB.t('playSong') + '</button>';
   function hit(i, b, e) {

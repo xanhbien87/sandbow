@@ -12,8 +12,8 @@
     q.fillStyle = 'rgb(' + rgb + ')'; q.fillRect(0, 0, 64, 64); for (var i = 0; i < 700; i++) { var v = (Math.random() * 50 - 25) | 0; q.fillStyle = 'rgb(' + (rgb[0] + v) + ',' + (rgb[1] + v) + ',' + (rgb[2] + v) + ')'; q.fillRect(Math.random() * 64, Math.random() * 64, 2, 2); }
     return x.createPattern(g, 'repeat'); }
   function newBlock() {
-    var cols = SB.shuffle(POOL).slice(0, PORT ? 4 + (round % 2) : 4 + (round % 3)), stripes = [], X = X0;
-    cols.forEach(function (c) { var w = SL * (1 + (Math.random() < 0.5 ? 1 : 0)); stripes.push({ c: c, x: X, w: w, pat: grain(c) }); X += w; });
+    var cols = SB.shuffle(POOL).slice(0, PORT ? 4 : 4 + (round % 3)), stripes = [], X = X0;   // 2 slices per colour: 8-12 cuts a block
+    cols.forEach(function (c) { var w = SL * 2; stripes.push({ c: c, x: X, w: w, pat: grain(c) }); X += w; });
     block = { x0: X0, x1: X, stripes: stripes }; cuts = 0; round++; SB.say(SB.t('sliceHint'));
   }
   function draw() {

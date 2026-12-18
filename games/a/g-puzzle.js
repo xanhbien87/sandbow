@@ -18,7 +18,9 @@
     SB.shuffle(slots).forEach(function (s, i) {
       var el = document.createElement('div'); el.className = 'pz';
       el.style.cssText = 'position:absolute;width:' + pw + 'px;height:' + ph + 'px;background:url(' + C.assets + pic.art + ') ' + (-s[0] * pw) + 'px ' + (-s[1] * ph) + 'px/' + w + 'px ' + h + 'px;border-radius:10px;box-shadow:0 0 0 3px #fff,0 6px 10px #0003;cursor:grab;touch-action:none;transition:transform .15s';
-      var tx = w + 14 + Math.random() * Math.max(10, sr.right - br.right - pw - 30), ty = Math.random() * (h - ph);
+      var fw = Math.max(pw, sr.right - br.right - 24), pc = Math.max(1, Math.floor((fw + 8) / (pw + 8))), prow = Math.ceil(total / pc),
+          sy = prow > 1 ? Math.min(ph + 8, (Math.max(h, stage.clientHeight - 20) - ph) / (prow - 1)) : 0;
+      var tx = w + 14 + (i % pc) * Math.min(pw + 8, (fw - pw) / Math.max(1, pc - 1) || 0) + Math.random() * 4, ty = Math.floor(i / pc) * sy;
       if (port || sr.right - br.right < pw + 20) { tx = (i % cols) * (stage.clientWidth - 30 - pw) / Math.max(1, cols - 1) - (stage.clientWidth - 30 - w) / 2 + Math.random() * 8; ty = h + 14 + Math.random() * Math.max(4, sr.bottom - br.bottom - ph - 24); }
       el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.style.zIndex = 2 + i; board.appendChild(el); drag(el, s[0] * pw, s[1] * ph);
     });
