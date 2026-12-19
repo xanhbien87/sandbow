@@ -346,3 +346,14 @@ body:not(.sel) .needsel{display:none!important}
 /* live CWV 18/12: the play area appears whole (no shifts while scripts build it); shown anyway after 3 s if a script fails */
 body:not(.sb-ready) .play{visibility:hidden;animation:sb-show 0s 3s forwards}
 @keyframes sb-show{to{visibility:visible}}
+/* C1 B06/B08 (live 18/12): the play area ends exactly at the screen bottom (measured header height, safe area);
+   no double-tap zoom, no text selection or callout while playing; grown-up text below stays selectable */
+html,body{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.adult,footer,.adult *,footer *{-webkit-user-select:text;user-select:text}
+.play{height:calc(100svh - var(--gt,61px) - env(safe-area-inset-bottom,0px))!important}
+body.embed .play{height:calc(100svh - var(--gt,46px) - env(safe-area-inset-bottom,0px))!important}
+/* hub on phones: the fixed tab bar covers the page bottom, so the reserve sits under the footer (was under main: gap + hidden footer links) */
+@media (max-width:760px){.hub{padding-bottom:24px}.tabbar~footer{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:760px) and (max-height:500px) and (orientation:landscape){.tabbar~footer{padding-bottom:24px}}
+footer p a{display:inline-block;padding:8px 2px;min-height:24px}

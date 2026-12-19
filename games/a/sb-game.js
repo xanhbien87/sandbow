@@ -88,7 +88,7 @@
     stop: function () { if (!mTimer) return; clearInterval(mTimer); mTimer = null; if (ac) musicGain.gain.setTargetAtTime(0, ac.currentTime, 0.2); },
     duck: function (ms) { if (!ac || !mTimer) return; musicGain.gain.setTargetAtTime(0.08, ac.currentTime, 0.05); setTimeout(function () { if (mTimer) musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.3); }, ms || 1200); }
   };
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { SB.music.stop(); try { speechSynthesis.cancel(); } catch (e) {} } else if (SB.unlocked) SB.music.start(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { SB.music.stop(); if (SB.voiceStop) SB.voiceStop(); try { speechSynthesis.cancel(); } catch (e) {} } else if (SB.unlocked) SB.music.start(); });
 
   /* ---------------- voice (device speech; production can swap in recorded mp3 per colour) ---------------- */
   var voice = null;
@@ -96,12 +96,55 @@
     voice = vs.filter(function (v) { return v.lang.toLowerCase() === L; })[0] || vs.filter(function (v) { return v.lang.toLowerCase().indexOf(p) === 0; })[0] || null; } catch (e) {} }
   try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
   SB.reveal = function () { if (document.body.classList.contains('sb-more')) return; document.body.classList.add('sb-more'); };
+  /* recorded voice (C.vo, EN): a line that has a clip plays it through WebAudio after the first tap; else device speech; else the bubble text only.
+     Clips load lazily (one small mp3 each, same origin, sw cache-first). Templated lines play two clips: "Where is..." + "Red!". */
+  var VO = C.vo || null, vbuf = {}, vsrc = [], vseq = 0, vmap = {}, vtpl = [];
+  function vnorm(s) { return String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  if (VO) (function () {
+    var has = {}; (VO.keys || []).forEach(function (k) { has[k] = 1; });
+    var cols = {}; Object.keys(C.colors || {}).forEach(function (k) { if (has['c_' + k]) { var c = C.colors[k]; cols[vnorm(c.name)] = cols[vnorm(c.inline)] = 'c_' + k; vmap[vnorm(c.name)] = ['c_' + k]; } });
+    var tpl = VO.tpl || {};
+    Object.keys(T).forEach(function (k) {
+      if (tpl[k]) { var parts = String(T[k]).split(/(\{[a-z]\})/), re = '', names = [];
+        parts.forEach(function (p) { var m = /^\{([a-z])\}$/.exec(p); if (m) { names.push(m[1]); re += '(.+?)'; } else re += vnorm(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') });
+        re = re.replace(/\(\.\+\?\)/g, ' (.+?) ').replace(/\s+/g, ' ').trim();
+        vtpl.push({ re: new RegExp('^' + re + '$'), names: names, seq: tpl[k] });
+      } else if (has[k]) vmap[vnorm(T[k])] = [k];
+    });
+    (VO.extra || []).forEach(function (k) { if (has[k] && VO.text && VO.text[k]) vmap[vnorm(VO.text[k])] = [k]; });
+    SB._vclips = function (txt) { var n = vnorm(txt); if (vmap[n]) return vmap[n];
+      for (var i = 0; i < vtpl.length; i++) { var m = vtpl[i].re.exec(n); if (!m) continue; var v = {}, ok = true;
+        vtpl[i].names.forEach(function (x, j) { v[x] = m[j + 1]; });
+        var seq = vtpl[i].seq.map(function (s) { var q = /^\{([a-z])\}$/.exec(s); if (!q) return has[s] ? s : (ok = false); var c = cols[v[q[1]]]; return c || (ok = false); });
+        if (ok) return seq; }
+      return null; };
+  })();
+  function vload(k) { if (!vbuf[k]) vbuf[k] = fetch(VO.base + k + '.mp3').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (res, rej) { ac.decodeAudioData(b, res, rej); }); }).catch(function (e) { delete vbuf[k]; throw e; });
+    return vbuf[k]; }
+  function vstop() { vseq++; vsrc.forEach(function (s) { try { s.stop(); } catch (e) {} }); vsrc = []; }
+  SB.voiceStop = vstop;
+  function tts(txt) { try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
+      speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {} }
+  function clip(keys, txt) {
+    var a = ctx(); if (!a) return; vstop(); var my = vseq;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    Promise.all(keys.map(vload)).then(function (bs) {
+      if (my !== vseq || !SB.sound || document.hidden) return;
+      var t = a.currentTime + 0.02;
+      bs.forEach(function (b) { var s = a.createBufferSource(); s.buffer = b; s.connect(master); s.start(t); vsrc.push(s); t += b.duration + 0.05; });
+      SB.music.duck((t - a.currentTime) * 1000 + 300);
+      try { document.dispatchEvent(new CustomEvent('sb:voice', { detail: txt })); } catch (e) {}
+    }, function () { if (my === vseq) tts(txt); });
+  }
   SB.say = function (txt, bubble) {
     if (bubble !== false) SB.bubble(txt);
     if (!SB.sound || document.hidden) return;
+    if (SB.unlocked) SB._saidAt = Date.now();
+    var keys = SB._vclips && SB._vclips(txt);
+    if (keys) { if (SB.unlocked) clip(keys, txt); return; }   /* before the first tap: the unlock replays the bubble line */
     /* speech engines can block the main thread for 100+ ms: speak after the tap's paint (INP) */
-    clearTimeout(SB._sayT); SB._sayT = setTimeout(function () { try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
-      speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {} }, 0);
+    clearTimeout(SB._sayT); SB._sayT = setTimeout(function () { vstop(); tts(txt); }, 0);
   };
   SB.bubble = function (txt) { var b = document.getElementById('bubble'); if (!b) return; if (b.textContent !== txt) { b.textContent = txt; var lr = document.getElementById('sr'); if (lr) lr.textContent = txt; } b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); };
 
@@ -202,9 +245,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     var m = document.getElementById('musicBtn'), s = document.getElementById('soundBtn');
     if (m) m.onclick = function () { SB.musicOn = !SB.musicOn; m.setAttribute('aria-pressed', SB.musicOn); SB.musicOn ? SB.music.start() : (SB.music.stop(), SB.track('music_off')); };
-    if (s) s.onclick = function () { SB.sound = !SB.sound; s.setAttribute('aria-pressed', SB.sound); if (!SB.sound) { SB.track('sound_off'); try { speechSynthesis.cancel(); } catch (e) {} } };
+    if (s) s.onclick = function () { SB.sound = !SB.sound; s.setAttribute('aria-pressed', SB.sound); if (!SB.sound) { SB.track('sound_off'); if (SB.voiceStop) SB.voiceStop(); try { speechSynthesis.cancel(); } catch (e) {} } };
     var unlocked = false; document.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = SB.unlocked = true; ctx(); SB.music.start();
-      var bb = document.getElementById('bubble'); if (bb && bb.textContent) setTimeout(function () { SB.say(bb.textContent, false); }, 150); }, { capture: true });
+      var bb = document.getElementById('bubble'), t0 = Date.now(); if (bb && bb.textContent) setTimeout(function () { if (!(SB._saidAt >= t0)) SB.say(bb.textContent, false); }, 150); }, { capture: true });   /* replay the instruction unless the tap already spoke */
     var bub = document.getElementById('bubble'); if (bub) { bub.addEventListener('click', function () { if (bub.textContent) SB.say(bub.textContent, false); });
       bub.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bub.click(); } }); }
     gate();
@@ -274,3 +317,8 @@
 /* the play area is shown once every game script has built its stage and dock: no layout shift while it assembles (CLS) */
 (function () { function ready() { requestAnimationFrame(function () { document.body.classList.add('sb-ready'); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready(); })();
+/* the play area height = screen minus the real header (it wraps differently per language, size and zoom) */
+(function () { function fitPlay() { var p = document.querySelector('section.play'); if (!p) return;
+    var top = p.getBoundingClientRect().top + (window.scrollY || 0); document.documentElement.style.setProperty('--gt', Math.ceil(top) + 'px'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fitPlay); else fitPlay();
+  addEventListener('resize', fitPlay); addEventListener('orientationchange', fitPlay); })();
