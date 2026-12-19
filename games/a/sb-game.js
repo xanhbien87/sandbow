@@ -5,6 +5,10 @@
 (function () {
   'use strict';
   var C = window.SBG || {}, T = C.t || {}, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (C.pics || []).forEach(function (p) { if (!p.art) { p.art = p.k + '-art.webp'; p.card = p.k + '-card.webp'; p.thumb = p.k + '-thumb.webp'; } if (p.lh && !p.line) p.line = p.k + '-line.png'; if (p.video === 1) p.video = '/videos/' + p.k + '-sand-painting/'; });
+  /* round 6: Christmas pictures only 1 Dec - 10 Jan (?xmas=1 forces them, for tests); the year-round pictures stay */
+  (function () { var d = new Date(), inSeason = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&]xmas=1\b/.test(location.search);
+    if (C.pics && !inSeason) { var keep = C.pics.filter(function (p) { return !p.xmas; }); if (keep.length >= 4) C.pics = keep; } })();
   var SB = window.SB = { cfg: C, t: function (k, v) { var s = T[k] || k; for (var x in (v || {})) s = s.split('{' + x + '}').join(v[x]); return cap(s); } };
   function cap(s) { return s.replace(/^([¡¿«"\s]*)(\p{L})/u, function (m, a, b) { return a + b.toUpperCase(); }); }
   SB.cap = cap;
@@ -362,11 +366,21 @@
     if (size) { b.style.width = b.style.height = size + 'px'; }
     b.onclick = function () { onPick(k, b); }; return b;
   };
+  /* round 6: with 30+ pictures the strip shows 5 at a time with a next/back button; every picture keeps its place in host.children
+     so the games' SB.select(host, host.children[i]) still works, and SB.select pages the strip to the picked picture. */
+  var PAGE = 5;
   SB.picker = function (host, onPick) {
-    (C.pics || []).forEach(function (p, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.name);
-      b.style.backgroundImage = 'url(' + C.assets + (p.line || p.card) + ')'; b.onclick = function () { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === b); }); onPick(p, i); }; host.appendChild(b); });
+    var pics = C.pics || [], pg = 0, nb = null, pb = null;
+    pics.forEach(function (p, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.name);
+      b.style.backgroundImage = 'url(' + C.assets + (p.thumb || p.line || p.card) + ')'; b.onclick = function () { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === b); }); onPick(p, i); }; host.appendChild(b); });
+    if (pics.length <= PAGE + 1) return;
+    var kids = [].slice.call(host.children);
+    function mk(txt, label, d) { var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', label); b.className = 'pg'; b.style.cssText = 'font:700 28px var(--f-head,system-ui);background:#fff;display:grid;place-items:center'; b.onclick = function () { SB.sfx.tap(); host._page(pg + d); }; return b; }
+    host._page = function (n) { var last = Math.ceil(kids.length / PAGE) - 1; pg = (n + last + 1) % (last + 1); kids.forEach(function (k, i) { k.style.display = Math.floor(i / PAGE) === pg ? '' : 'none'; }); };
+    pb = mk('◀', 'Previous pictures', -1); nb = mk('▶', 'More pictures', 1); host.appendChild(pb); host.appendChild(nb);   /* both at the END so host.children[i] stays the i-th picture */ host._page(0);
   };
-  SB.select = function (host, el) { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === el); }); };
+  SB.select = function (host, el) { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === el); });
+    if (host._page && el && !el.classList.contains('pg')) { var idx = [].filter.call(host.children, function (k) { return !k.classList.contains('pg'); }).indexOf(el); if (idx >= 0) host._page(Math.floor(idx / PAGE)); } };
   SB.load = function (src) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = src; }); };
   SB.fit = function (cv, maxW, maxH) { var r = Math.min(maxW / cv.width, maxH / cv.height, 1.6); cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px'; };
   SB.pt = function (cv, e) { var r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) * cv.width / r.width), Math.floor((e.clientY - r.top) * cv.height / r.height)]; };

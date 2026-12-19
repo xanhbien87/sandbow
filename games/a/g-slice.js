@@ -6,15 +6,20 @@
   var cv = document.createElement('canvas'); cv.className = 'board'; cv.style.background = '#E9DDC8'; stage.appendChild(cv);
   var PORT = stage.clientHeight > stage.clientWidth * 1.1; cv.width = PORT ? 600 : 900; cv.height = PORT ? 820 : 620;
   var x = cv.getContext('2d'), POOL = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'lightblue'];
-  var block, falling = [], crumbs = [], knife = null, cuts = 0, round = 0, SL = PORT ? 62 : 46, Y0 = PORT ? 230 : 190, BH = PORT ? 440 : 300, X0 = PORT ? 70 : 170;
+  var lv = SB.lvGet('slice', 0), target = null, hits = 0, block, falling = [], crumbs = [], knife = null, cuts = 0, round = 0, SL = PORT ? 62 : 46, Y0 = PORT ? 230 : 190, BH = PORT ? 440 : 300, X0 = PORT ? 70 : 170;
   dock.innerHTML = '<button class="kb big" id="newb">🔄 ' + SB.t('newBlock') + '</button>';
   function grain(c, seed) { var g = document.createElement('canvas'); g.width = 64; g.height = 64; var q = g.getContext('2d'), rgb = SB.color(c).rgb;
     q.fillStyle = 'rgb(' + rgb + ')'; q.fillRect(0, 0, 64, 64); for (var i = 0; i < 700; i++) { var v = (Math.random() * 50 - 25) | 0; q.fillStyle = 'rgb(' + (rgb[0] + v) + ',' + (rgb[1] + v) + ',' + (rgb[2] + v) + ')'; q.fillRect(Math.random() * 64, Math.random() * 64, 2, 2); }
     return x.createPattern(g, 'repeat'); }
   function newBlock() {
-    var cols = SB.shuffle(POOL).slice(0, PORT ? 4 : 4 + (round % 3)), stripes = [], X = X0;   // 2 slices per colour: 8-12 cuts a block
+    /* round 5 tiers: 1 = 3 colours (6 cuts) · 2 = 4-6 colours · 3 = requests: "Cut the green one!" */
+    var nc = lv === 0 ? 3 : lv === 1 ? (PORT ? 4 : 4 + (round % 3)) : (PORT ? 4 : 5), cols = SB.shuffle(POOL).slice(0, nc), stripes = [], X = X0; hits = 0; target = null;
     cols.forEach(function (c) { var w = SL * 2; stripes.push({ c: c, x: X, w: w, pat: grain(c) }); X += w; });
-    block = { x0: X0, x1: X, stripes: stripes }; cuts = 0; round++; SB.say(SB.t('sliceHint'));
+    block = { x0: X0, x1: X, stripes: stripes }; cuts = 0; round++; if (lv >= 2) ask(); else SB.say(SB.t('sliceHint')); }
+  /* request tier: name a colour that is still in the block; the colour chip shows it for non-readers */
+  function ask() { var left = []; block.stripes.forEach(function (s) { if (s.x + s.w > block.x0 && left.indexOf(s.c) < 0) left.push(s.c); }); target = left.length ? left[(Math.random() * left.length) | 0] : null;
+    var chip = document.getElementById('tg'); if (!chip) { chip = document.createElement('div'); chip.id = 'tg'; chip.setAttribute('aria-hidden', 'true'); chip.style.cssText = 'position:absolute;top:70px;right:14px;width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 5px #fff,0 5px 0 #0003;z-index:3'; stage.style.position = 'relative'; stage.appendChild(chip); }
+    chip.style.background = target ? SB.color(target).hex : 'transparent'; chip.style.display = target ? '' : 'none'; if (target) SB.say(SB.t('cutThe', { c: SB.color(target).inline }));
   }
   function draw() {
     x.clearRect(0, 0, cv.width, cv.height);
@@ -37,8 +42,10 @@
     var s = block.stripes.filter(function (s) { return s.x + s.w > block.x0; })[0], w = Math.min(SL, block.x1 - block.x0);
     falling.push({ x: block.x0 - 0, w: w, r: 0, vr: 0.02, pat: s.pat, t: 0 }); block.x0 += w;
     for (var i = 0; i < 60; i++) crumbs.push({ x: block.x0 - Math.random() * w, y: Y0 + Math.random() * BH, vx: -Math.random() * 3, vy: -Math.random() * 3, c: SB.color(s.c).hex });
-        SB.sfx.squish(); SB.say(SB.color(s.c).name); cuts++; SB.track('cut', 3);
-    if (block.x1 - block.x0 < 10) setTimeout(function () { SB.win({ msg: SB.t('sliceDone'), emoji: '🔪', again: newBlock, next: newBlock, video: (SB.cfg.pics[0] || {}).video }); }, 700);
+        SB.sfx.squish(); cuts++; SB.track('cut', 3);
+    if (lv >= 2 && target) { if (s.c === target) { hits++; SB.sfx.chime(); SB.stars(innerWidth / 2, innerHeight / 2, 8); SB.say(SB.t('cutNice', { c: SB.color(s.c).inline })); setTimeout(ask, 1500); } else SB.say(SB.color(s.c).name); }
+    else SB.say(SB.color(s.c).name);
+    if (block.x1 - block.x0 < 10) setTimeout(function () { lv = Math.min(lv + 1, 2); SB.lvSet('slice', lv); SB.win({ msg: SB.t('sliceDone'), emoji: '🔪', again: newBlock, next: newBlock, video: (SB.cfg.pics[0] || {}).video }); }, 700);
   }
   var start = null;
   cv.addEventListener('pointerdown', function (e) { start = SB.pt(cv, e); knife = [start, start]; SB.grab(cv, e); });
