@@ -1,8 +1,9 @@
-/* Colour mixing: pour one cup of sand into another and watch the new colour swirl in. Find all 6 mixes to win. */
+/* Colour mixing: pour one cup of sand into another and watch the new colour swirl in. Find all 8 colours to win. */
 (function () {
   'use strict';
   var stage = document.getElementById('stage'), dock = document.getElementById('dock');
-  var MIX = { 'red+yellow': 'orange', 'blue+yellow': 'green', 'blue+red': 'purple', 'red+white': 'pink', 'blue+white': 'lightblue', 'black+white': 'grey' };
+  /* round 4: every one of the 9 pairs makes a colour (no dead taps); black darkens: black+red = brown, black+yellow = olive green */
+  var MIX = { 'red+yellow': 'orange', 'blue+yellow': 'green', 'blue+red': 'purple', 'red+white': 'pink', 'blue+white': 'lightblue', 'black+white': 'grey', 'red+red': 'red', 'black+red': 'brown', 'black+yellow': 'green' }, NEED = 8;
   var A = null, B = null, found = {};
   stage.innerHTML = '<div style="display:flex;align-items:center;gap:clamp(10px,3vw,30px);flex-wrap:wrap;justify-content:center">' +
     '<div id="ca" class="cup"></div><div style="font:700 2.4rem var(--f-head)">+</div><div id="cb" class="cup"></div><div style="font:700 2.4rem var(--f-head)">=</div>' +
@@ -23,7 +24,7 @@
       var c = SB.cfg.swatch[r]; res.style.background = (c ? 'url(' + SB.cfg.assets + c + ') center/cover,' : '') + SB.color(r).hex; var a = SB.at(res); SB.stars(a[0], a[1], 12); SB.sfx.chime();
       SB.say(SB.t('mix', { a: SB.color(A).inline, b: SB.color(B).inline, c: SB.color(r).inline }));
       if (!found[r]) { found[r] = 1; SB.track('mix', 6); var d = document.createElement('span'); d.style.cssText = 'width:22px;height:22px;border-radius:50%;background:' + SB.color(r).hex + ';box-shadow:0 0 0 2px #fff'; document.getElementById('found').appendChild(d);
-        if (Object.keys(found).length === 6) setTimeout(function () { SB.win({ msg: SB.t('mixDone'), emoji: '🧪', again: reset, next: reset, video: (SB.cfg.pics[0] || {}).video }); }, 1600); }
+        if (Object.keys(found).length === NEED) setTimeout(function () { SB.win({ msg: SB.t('mixDone'), emoji: '🧪', again: reset, next: reset, video: (SB.cfg.pics[0] || {}).video }); }, 1600); }
     }, 900);
   }
   function reset() { found = {}; document.getElementById('found').innerHTML = ''; }

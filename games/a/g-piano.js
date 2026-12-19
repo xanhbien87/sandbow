@@ -21,7 +21,13 @@
   }
   function light() { [].forEach.call(host.children, function (b, j) { b.style.outline = song && j === SONG[pos] ? '6px solid #fff' : ''; b.style.animation = song && j === SONG[pos] ? 'wob .6s infinite' : ''; }); }
   function start() { play(true); }
-  function play(adv) { if (adv || si < 0) si = (si + 1) % SONGS.length; SONG = SONGS[si]; song = true; pos = 0; SB.music.stop(); SB.say(SB.t('songHint')); light(); }
+  /* round 4: hear it first. The tune plays once by itself (each bar lights and sounds), then it is the child's turn. */
+  var demo = 0;
+  function play(adv) { if (adv || si < 0) si = (si + 1) % SONGS.length; SONG = SONGS[si]; song = null; pos = 0; SB.music.stop(); var my = ++demo;
+    SONG.forEach(function (n, k) { setTimeout(function () { if (my !== demo) return; var b = host.children[n]; SB.sfx.note(n); b.style.transform = 'translateY(6px) scale(.97)'; b.style.outline = '6px solid #fff'; setTimeout(function () { b.style.transform = ''; b.style.outline = ''; }, 260); }, 300 + k * 430); });
+    setTimeout(function () { if (my !== demo) return; song = true; pos = 0; SB.say(SB.t('songHint')); light(); }, 300 + SONG.length * 430 + 400); }
   document.getElementById('song').onclick = start;
   SB.bubble(SB.t('pianoHint'));
+  /* round 4: no background music in the piano: it clashed with the child's own notes. The music button still works. */
+  SB.musicOn = false; SB.music.stop(); var mb = document.getElementById('musicBtn'); if (mb) mb.setAttribute('aria-pressed', 'false');
 })();

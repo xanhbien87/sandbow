@@ -62,6 +62,6 @@
   document.getElementById('bg').onclick = function () { if (sel) { scale(1.2); SB.sfx.tap(); } };
   document.getElementById('sm').onclick = function () { if (sel) { scale(1 / 1.2); SB.sfx.tap(); } };
   document.getElementById('rm').onclick = function () { if (sel) { sel.remove(); sel = null; document.body.classList.remove('sel'); SB.sfx.oops(); } };
-  document.getElementById('ok').onclick = function () { if (sel) sel.classList.remove('on'); SB.win({ msg: SB.t('dressDone'), emoji: '🌟', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); };
+  document.getElementById('ok').onclick = function () { if (sel) sel.classList.remove('on'); SB.sfx.sparkle && SB.sfx.sparkle(); SB.stars(innerWidth / 2, innerHeight / 2, 14); setTimeout(function () { SB.win({ msg: SB.t('dressDone'), emoji: '🌟', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); }, 1600); };
   load(0);
 })();

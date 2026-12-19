@@ -168,7 +168,32 @@
   SB.at = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
   /* ---------------- win screen + parent gate ---------------- */
+  /* round 4 (Fable 19/12): games with 5-20 s rounds no longer stop on a dialog after every round. In-play celebration
+     (sound, confetti, mascot line) then the next round starts by itself; the full win card (stickers, other games)
+     comes every Nth win. */
+  var WIN_EVERY = { 'bubble-pop': 3, 'sand-cutting': 3, 'color-match': 2, 'peel-and-reveal': 2 }, wins = 0;
   SB.win = function (o) {
+    o = o || {}; var g = (location.pathname.match(/\/games\/([a-z-]+)\//) || [])[1], every = WIN_EVERY[g];
+    if (every && o.next && (++wins % every) !== 0) {
+      SB.track('win_mini', 3); SB.sfx.win(); SB.confetti(innerWidth * 0.5, innerHeight * 0.45, 40); SB.music.duck(1800);
+      SB.say(o.msg || SB.t('great')); var st = document.getElementById('stage'); if (st && st.animate) st.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 600 });
+      setTimeout(function () { o.next(); }, 1900); return;
+    }
+    SB.winFull(o);
+  };
+  /* round 4: the child's finished picture stays on screen ~2 s before the win card ("aha" moment). If a photo of the real
+     sand painting is given, it slides in beside the child's one with a camera badge ("Yours · Real sand", no words needed). */
+  SB.admire = function (art, cb, ms) {
+    ms = ms || 2200; var b = document.querySelector('#stage .board'); if (!art || !b) { setTimeout(cb, ms); return; }
+    var r = b.getBoundingClientRect(), wide = innerWidth - r.right > r.width * 0.6, w = wide ? Math.min(r.width, innerWidth - r.right - 24) : r.width * 0.58;
+    var f = document.createElement('figure'); f.className = 'sb-real'; f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '<img src="' + art + '" alt="" style="width:100%;display:block;border-radius:14px"><b>📸</b>';
+    f.style.cssText = 'position:fixed;z-index:55;margin:0;width:' + w + 'px;left:' + (wide ? r.right + 16 : r.right - w + 10) + 'px;top:' + (wide ? r.top : r.bottom - w * 1.25) + 'px';
+    document.body.appendChild(f); SB.sfx.sparkle && SB.sfx.sparkle();
+    if (f.animate) f.animate([{ transform: 'translateX(60px) rotate(8deg)', opacity: 0 }, { transform: 'translateX(0) rotate(' + (wide ? 0 : 4) + 'deg)', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+    setTimeout(function () { f.remove(); cb(); }, ms);
+  };
+  SB.winFull = function (o) {
     o = o || {}; SB.track('win', 5); try { SB.portal.stop(); } catch (e) {} SB.sfx.win(); SB.confetti(); setTimeout(function () { SB.confetti(innerWidth * 0.25, innerHeight * 0.4, 30); SB.confetti(innerWidth * 0.75, innerHeight * 0.4, 30); }, 350);
     var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); var bg = w.querySelector('.big'); bg.innerHTML = '<img src="' + C.assets + 'mascot-cheer.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span></span>'; bg.querySelector('span').textContent = o.emoji || '🎉';
     var ns = w.querySelector('.newst'); if (ns) { ns.innerHTML = ''; SB.award(o).forEach(function (id, i) { var im = document.createElement('img'); im.alt = ''; im.width = im.height = 64;

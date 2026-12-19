@@ -23,7 +23,7 @@
   function check() { var d = x.getImageData(0, 0, cv.width, cv.height).data, n = 0, t = 0; for (var i = 3; i < d.length; i += 64) { t++; if (d[i] < 20) n++; }
     var r = n / t; document.getElementById('m').style.width = Math.min(100, r / 0.72 * 100) + '%';
     if (r > 0.72 && !won) { won = true; x.clearRect(0, 0, cv.width, cv.height); SB.track('reveal', 3); SB.say(SB.t('peelDone', { p: pic.name }));
-      setTimeout(function () { SB.win({ msg: SB.t('peelDone', { p: pic.name }), emoji: '🎁', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); }, 900); } }
+      setTimeout(function () { SB.win({ msg: SB.t('peelDone', { p: pic.name }), emoji: '🎁', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); }, 2200); } }
   cv.addEventListener('pointerdown', function (e) { down = true; last = null; SB.grab(cv, e); rub(e); });
   cv.addEventListener('pointermove', rub); cv.addEventListener('pointerup', function () { down = false; last = null; check(); });
   addEventListener('resize', size); load(0);

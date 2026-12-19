@@ -6,22 +6,38 @@
   var ghost = document.createElement('div'); ghost.style.cssText = 'position:absolute;inset:0;background:center/cover;opacity:.18;border-radius:18px'; board.appendChild(ghost);
   dock.innerHTML = '<div style="font:700 1.2rem var(--f-head)" id="lvl"></div><div class="pics" id="pics"></div>';
   SB.picker(document.getElementById('pics'), function (p, i) { pi = i; build(); });
+  /* round 4 layout (Fable 19/12): board + a tray of loose pieces must fit inside the stage on every screen and level,
+     and every loose piece must show >= 50% of itself at the start. Tray right of the board on wide stages, under it on tall
+     ones. The board shrinks in 4% steps until the tray fits. */
+  function plan(r, n, rows, cols, Wa, Ha, port) {
+    for (var h = port ? Ha * 0.78 : Ha; h > 60; h *= 0.96) {
+      var w = h * r; if (w > (port ? Wa : Wa * 0.7)) { w = port ? Wa : Wa * 0.7; h = w / r; }
+      var pw = w / cols, ph = h / rows;
+      if (!port) { var TW = Wa - w - 16; if (TW < pw) continue; var pc = Math.max(1, Math.floor((TW + 6) / (pw + 6))), pr = Math.ceil(n / pc), sy = pr > 1 ? Math.min(ph + 6, (Ha - ph) / (pr - 1)) : 0;
+        if (pr > 1 && sy < ph * 0.5) continue; return { w: w, h: h, pw: pw, ph: ph, pc: pc, sx: pc > 1 ? Math.min(pw + 6, (TW - pw) / (pc - 1)) : 0, sy: sy, port: false }; }
+      var TH = Ha - h - 14, per = Math.min(n, Math.max(1, Math.floor((Wa - pw) / (pw * 0.5)) + 1)), prow = Math.ceil(n / per);
+      if (TH < ph + (prow - 1) * ph * 0.5) continue;
+      return { w: w, h: h, pw: pw, ph: ph, pc: per, sx: per > 1 ? Math.min(pw + 6, (Wa - pw) / (per - 1)) : 0, sy: prow > 1 ? Math.min(ph + 6, (TH - ph) / (prow - 1)) : 0, port: true };
+    }
+    return null;
+  }
   function build() {
     pic = C.pics[pi]; SB.select(document.getElementById('pics'), document.getElementById('pics').children[pi]);
-    var r = pic.ar || 0.75, port = stage.clientHeight > stage.clientWidth * 1.1, cs = getComputedStyle(stage), avail = Math.min(stage.clientHeight, stage.getBoundingClientRect().height) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 12, maxH = port ? (avail - 30) / (1 + 1 / LV[lv][1]) : stage.clientHeight - 30,   /* phones: board + one row of pieces must fit inside the stage (pieces spilled under the dock) */ maxW = port ? stage.clientWidth - 30 : Math.min(stage.clientWidth * 0.62, stage.clientWidth - 160), h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; }
-    board.style.width = w + 'px'; board.style.height = h + 'px'; board.style.marginRight = port ? '' : 'auto'; board.style.alignSelf = port ? 'flex-start' : ''; [].slice.call(board.querySelectorAll('.pz')).forEach(function (n) { n.remove(); });
+    var g = LV[lv], rows = g[1], cols = g[0]; total = rows * cols; placed = 0;
+    var cs = getComputedStyle(stage), Wa = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 12,
+        Ha = Math.min(stage.clientHeight, stage.getBoundingClientRect().height) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 12,
+        port = stage.clientHeight > stage.clientWidth * 1.1, L = plan(pic.ar || 0.75, total, rows, cols, Wa, Ha, port) || plan(pic.ar || 0.75, total, rows, cols, Wa, Ha, !port);
+    if (!L) L = { w: Wa * 0.5, h: Wa * 0.5 / (pic.ar || 0.75), pw: Wa * 0.5 / cols, ph: Wa * 0.5 / (pic.ar || 0.75) / rows, pc: total, sx: 8, sy: 0, port: true };
+    var w = L.w, h = L.h, pw = L.pw, ph = L.ph;
+    board.style.width = w + 'px'; board.style.height = h + 'px'; board.style.marginRight = L.port ? '' : 'auto'; board.style.alignSelf = L.port ? 'flex-start' : ''; [].slice.call(board.querySelectorAll('.pz')).forEach(function (n) { n.remove(); });
     ghost.style.backgroundImage = 'url(' + C.assets + pic.art + ')';
-    var g = LV[lv], rows = g[1], cols = g[0], pw = w / cols, ph = h / rows; total = rows * cols; placed = 0;
     document.getElementById('lvl').textContent = SB.t('level', { n: lv + 1 });
-    var br = board.getBoundingClientRect(), sr = stage.getBoundingClientRect(), slots = [];
+    var br = board.getBoundingClientRect(), sr = stage.getBoundingClientRect(), x0 = sr.left + parseFloat(cs.paddingLeft) + 6 - br.left, y0 = sr.top + parseFloat(cs.paddingTop) + 6 - br.top, slots = [];
     for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) slots.push([x, y]);
     SB.shuffle(slots).forEach(function (s, i) {
       var el = document.createElement('div'); el.className = 'pz';
       el.style.cssText = 'position:absolute;width:' + pw + 'px;height:' + ph + 'px;background:url(' + C.assets + pic.art + ') ' + (-s[0] * pw) + 'px ' + (-s[1] * ph) + 'px/' + w + 'px ' + h + 'px;border-radius:10px;box-shadow:0 0 0 3px #fff,0 6px 10px #0003;cursor:grab;touch-action:none;transition:transform .15s';
-      var fw = Math.max(pw, sr.right - br.right - 24), pc = Math.max(1, Math.floor((fw + 8) / (pw + 8))), prow = Math.ceil(total / pc),
-          sy = prow > 1 ? Math.min(ph + 8, (Math.max(h, stage.clientHeight - 20) - ph) / (prow - 1)) : 0;
-      var tx = w + 14 + (i % pc) * Math.min(pw + 8, (fw - pw) / Math.max(1, pc - 1) || 0) + Math.random() * 4, ty = Math.floor(i / pc) * sy;
-      if (port || sr.right - br.right < pw + 20) { tx = (i % cols) * (stage.clientWidth - 30 - pw) / Math.max(1, cols - 1) - (stage.clientWidth - 30 - w) / 2 + Math.random() * 8; ty = h + 14 + Math.random() * Math.max(0, Math.min(16, avail - h - ph - 18)); }
+      var tx = L.port ? x0 + (i % L.pc) * L.sx : w + 16 + (i % L.pc) * L.sx, ty = L.port ? h + 14 + Math.floor(i / L.pc) * L.sy : y0 + Math.floor(i / L.pc) * L.sy;
       el.dataset.gx = s[0] * pw; el.dataset.gy = s[1] * ph; el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.style.zIndex = 2 + i; board.appendChild(el); drag(el, s[0] * pw, s[1] * ph);
     });
     SB.say(SB.t('puzzleHint'));
@@ -51,7 +67,7 @@
         var dx = parseFloat(el.style.left) - gx, dy = parseFloat(el.style.top) - gy, tol = Math.max(30, parseFloat(el.style.width) * 0.3);
         if (Math.abs(dx) < tol && Math.abs(dy) < tol) { el.style.left = gx + 'px'; el.style.top = gy + 'px'; el.style.zIndex = 1; el.style.boxShadow = 'none'; el.dataset.ok = 1; el.style.cursor = 'default';
           var a = SB.at(el); SB.stars(a[0], a[1], 5); SB.sfx.chime(); placed++;
-          if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.lvSet('puzzle', lv); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 500); }
+          if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.lvSet('puzzle', lv); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 2000); }
         } else SB.sfx.oops();
   }
   var RW = stage.clientWidth, RH = stage.clientHeight; function bigResize() { var w = stage.clientWidth, h = stage.clientHeight, big = Math.abs(w - RW) > RW * 0.15 || Math.abs(h - RH) > RH * 0.3; if (big) { RW = w; RH = h; } return big; }

@@ -373,3 +373,11 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
   .play:has(#dock .pal) .dock .pal{flex-wrap:wrap!important;justify-content:center;max-width:100%}
   .sw{width:96px;height:96px}.pics button{width:96px;height:96px}.kb{min-width:96px;min-height:72px}
 }
+/* round 4 (Fable 19/12, game_qa K12): a child's swipe anywhere in the play area must not scroll the page away.
+   The dock keeps its own sideways scroll (picture strip); docks shown as a side column keep vertical scroll.
+   Grown-ups still scroll the page from the top bar or below the play area. */
+.play{touch-action:none;overscroll-behavior:contain}
+.play .dock{touch-action:pan-x}
+@media (orientation:landscape) and (max-height:500px){.play .dock{touch-action:pan-y}}
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:520px){.play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock{touch-action:pan-y}}
+.sb-real{background:#fff;padding:8px;border-radius:18px;box-shadow:0 10px 30px #0004;pointer-events:none}.sb-real b{position:absolute;right:-10px;top:-12px;font-size:34px;background:#fff;border-radius:50%;width:52px;height:52px;display:grid;place-items:center;box-shadow:0 3px 8px #0003}
