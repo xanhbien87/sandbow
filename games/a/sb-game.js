@@ -170,7 +170,7 @@
   /* ---------------- win screen + parent gate ---------------- */
   SB.win = function (o) {
     o = o || {}; SB.track('win', 5); try { SB.portal.stop(); } catch (e) {} SB.sfx.win(); SB.confetti(); setTimeout(function () { SB.confetti(innerWidth * 0.25, innerHeight * 0.4, 30); SB.confetti(innerWidth * 0.75, innerHeight * 0.4, 30); }, 350);
-    var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); var bg = w.querySelector('.big'); bg.innerHTML = '<img src="' + C.assets + 'mascot-cheer.webp" alt="" width="120" height="120"><span></span>'; bg.querySelector('span').textContent = o.emoji || '🎉';
+    var w = document.getElementById('win'); w.querySelector('.msg').textContent = o.msg || SB.t('great'); var bg = w.querySelector('.big'); bg.innerHTML = '<img src="' + C.assets + 'mascot-cheer.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span></span>'; bg.querySelector('span').textContent = o.emoji || '🎉';
     var ns = w.querySelector('.newst'); if (ns) { ns.innerHTML = ''; SB.award(o).forEach(function (id, i) { var im = document.createElement('img'); im.alt = ''; im.width = im.height = 64;
       im.src = C.assets + (id.charAt(0) === 'g' ? 'tile-' + id.slice(2) + '.webp' : id.slice(2) + '-card.webp'); im.style.animationDelay = (0.6 + i * 0.25) + 's'; ns.appendChild(im); });
       if (ns.children.length) { var lb = document.createElement('b'); lb.textContent = SB.t('newSticker'); ns.insertBefore(lb, ns.firstChild); setTimeout(function () { SB.sfx.sparkle(); SB.haptic(15); }, 700); } }
