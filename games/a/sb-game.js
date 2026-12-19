@@ -191,7 +191,7 @@
     ms = ms || 2200; var b = document.querySelector('#stage .board'); if (!art || !b) { setTimeout(cb, ms); return; }
     var r = b.getBoundingClientRect(), wide = innerWidth - r.right > r.width * 0.6, w = wide ? Math.min(r.width, innerWidth - r.right - 24) : r.width * 0.58;
     var f = document.createElement('figure'); f.className = 'sb-real'; f.setAttribute('aria-hidden', 'true');
-    f.innerHTML = '<img src="' + art + '" alt="" style="width:100%;display:block;border-radius:14px"><b>📸</b>';
+    f.innerHTML = '<img src="' + art + '" alt="" width="300" height="400" decoding="async" loading="eager" style="width:100%;height:auto;display:block;border-radius:14px"><b>📸</b>';
     f.style.cssText = 'position:fixed;z-index:55;margin:0;width:' + w + 'px;left:' + (wide ? r.right + 16 : r.right - w + 10) + 'px;top:' + (wide ? r.top : r.bottom - w * 1.25) + 'px';
     document.body.appendChild(f); SB.sfx.sparkle && SB.sfx.sparkle();
     if (f.animate) f.animate([{ transform: 'translateX(60px) rotate(8deg)', opacity: 0 }, { transform: 'translateX(0) rotate(' + (wide ? 0 : 4) + 'deg)', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
@@ -368,7 +368,7 @@
   };
   /* round 6: with 30+ pictures the strip shows 5 at a time with a next/back button; every picture keeps its place in host.children
      so the games' SB.select(host, host.children[i]) still works, and SB.select pages the strip to the picked picture. */
-  var PAGE = 5;
+  var PAGE = 4;   /* round 7: 4 pictures + back/next = 6 choices (QA K11) */
   SB.picker = function (host, onPick) {
     var pics = C.pics || [], pg = 0, nb = null, pb = null;
     pics.forEach(function (p, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.name);

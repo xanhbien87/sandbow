@@ -26,12 +26,12 @@
   function load(i) { pi = i; pic = C.pics[i]; added = 0; [].slice.call(sc.querySelectorAll('.st')).forEach(function (n) { n.remove(); });
     sc.style.backgroundImage = 'url(' + C.assets + pic.art + ')'; size(); bx.clearRect(0, 0, brush.width, brush.height);
     SB.select(document.getElementById('pics'), document.getElementById('pics').children[i]);
-    tray.innerHTML = ''; (C.stickers[pic.theme] || C.stickers.default).forEach(function (em) { var b = document.createElement('button'); b.type = 'button'; b.textContent = em;
-      b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; b.onclick = function () { add(em); SB.reveal(); }; b.setAttribute('aria-label', 'Sticker ' + (tray.children.length + 1)); if (tray.children.length >= 6) b.classList.add('later-x'); tray.appendChild(b); });
+    tray.innerHTML = ''; (C.stickers[pic.theme] || C.stickers.default).forEach(function (em) { var b = document.createElement('button'); b.type = 'button'; var IMG = /\.webp$/.test(em); if (!IMG) b.textContent = em;
+      b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; if (IMG) b.style.cssText += ';background:#fff url(' + C.assets + em + ') center/78% no-repeat';   /* round 7: own-art stickers cut from our sand paintings */ b.onclick = function () { add(em); SB.reveal(); }; b.setAttribute('aria-label', 'Sticker ' + (tray.children.length + 1)); if (tray.children.length >= 6) b.classList.add('later-x'); tray.appendChild(b); });
     SB.say(SB.t('dressHint')); }
-  function add(em) { var s = document.createElement('div'); s.className = 'st'; s.textContent = em;
+  function add(em) { var s = document.createElement('div'), IMG = /\.webp$/.test(em); s.className = 'st'; if (IMG) s.innerHTML = '<img src="' + C.assets + em + '" alt="" width="64" height="64" draggable="false" style="height:1.25em;width:auto;display:block;pointer-events:none">'; else s.textContent = em;
     s.style.cssText = 'position:absolute;left:' + (40 + Math.random() * 20) + '%;top:' + (35 + Math.random() * 20) + '%;transform:translate(-50%,-50%);font-size:' + (sc.clientWidth * 0.16) + 'px;font-size:16cqw;line-height:1;cursor:grab;filter:drop-shadow(0 3px 2px #0004);touch-action:none';
-    s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Sticker ' + em + ': arrow keys move it, + and - resize, Delete removes');
+    s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Sticker ' + (IMG ? '' : em) + ': arrow keys move it, + and - resize, Delete removes');
     s.addEventListener('focus', function () { pick(s); });
     s.addEventListener('keydown', function (e) { var k = e.key, st = 2, dx = 0, dy = 0;   /* WCAG 2.1.1: everything the finger does, the keyboard does too */
       if (k === 'ArrowLeft') dx = -st; else if (k === 'ArrowRight') dx = st; else if (k === 'ArrowUp') dy = -st; else if (k === 'ArrowDown') dy = st;
