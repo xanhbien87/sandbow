@@ -1,14 +1,14 @@
 /* Picture puzzle from our sand paintings: drag each piece to its place (or tap a piece, then tap its spot); it snaps when close. 2x2 -> 2x3 -> 3x3 -> 3x4. */
 (function () {
   'use strict';
-  var C = SB.cfg, stage = document.getElementById('stage'), dock = document.getElementById('dock'), LV = [[2, 2], [2, 3], [3, 3], [3, 4]], lv = 0, pic, pi = 0, placed = 0, total;
+  var C = SB.cfg, stage = document.getElementById('stage'), dock = document.getElementById('dock'), LV = [[2, 2], [2, 3], [3, 3], [3, 4]], lv = SB.lvGet('puzzle', 0), pic, pi = 0, placed = 0, total;
   var board = document.createElement('div'); board.className = 'board'; board.style.cssText += ';position:relative;background:#fff'; stage.appendChild(board);
   var ghost = document.createElement('div'); ghost.style.cssText = 'position:absolute;inset:0;background:center/cover;opacity:.18;border-radius:18px'; board.appendChild(ghost);
   dock.innerHTML = '<div style="font:700 1.2rem var(--f-head)" id="lvl"></div><div class="pics" id="pics"></div>';
   SB.picker(document.getElementById('pics'), function (p, i) { pi = i; build(); });
   function build() {
     pic = C.pics[pi]; SB.select(document.getElementById('pics'), document.getElementById('pics').children[pi]);
-    var r = pic.ar || 0.75, port = stage.clientHeight > stage.clientWidth * 1.1, maxH = port ? stage.clientHeight * 0.6 : stage.clientHeight - 30, maxW = port ? stage.clientWidth - 30 : Math.min(stage.clientWidth * 0.62, stage.clientWidth - 160), h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; }
+    var r = pic.ar || 0.75, port = stage.clientHeight > stage.clientWidth * 1.1, cs = getComputedStyle(stage), avail = Math.min(stage.clientHeight, stage.getBoundingClientRect().height) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 12, maxH = port ? (avail - 30) / (1 + 1 / LV[lv][1]) : stage.clientHeight - 30,   /* phones: board + one row of pieces must fit inside the stage (pieces spilled under the dock) */ maxW = port ? stage.clientWidth - 30 : Math.min(stage.clientWidth * 0.62, stage.clientWidth - 160), h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; }
     board.style.width = w + 'px'; board.style.height = h + 'px'; board.style.marginRight = port ? '' : 'auto'; board.style.alignSelf = port ? 'flex-start' : ''; [].slice.call(board.querySelectorAll('.pz')).forEach(function (n) { n.remove(); });
     ghost.style.backgroundImage = 'url(' + C.assets + pic.art + ')';
     var g = LV[lv], rows = g[1], cols = g[0], pw = w / cols, ph = h / rows; total = rows * cols; placed = 0;
@@ -21,8 +21,8 @@
       var fw = Math.max(pw, sr.right - br.right - 24), pc = Math.max(1, Math.floor((fw + 8) / (pw + 8))), prow = Math.ceil(total / pc),
           sy = prow > 1 ? Math.min(ph + 8, (Math.max(h, stage.clientHeight - 20) - ph) / (prow - 1)) : 0;
       var tx = w + 14 + (i % pc) * Math.min(pw + 8, (fw - pw) / Math.max(1, pc - 1) || 0) + Math.random() * 4, ty = Math.floor(i / pc) * sy;
-      if (port || sr.right - br.right < pw + 20) { tx = (i % cols) * (stage.clientWidth - 30 - pw) / Math.max(1, cols - 1) - (stage.clientWidth - 30 - w) / 2 + Math.random() * 8; ty = h + 14 + Math.random() * Math.max(4, sr.bottom - br.bottom - ph - 24); }
-      el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.style.zIndex = 2 + i; board.appendChild(el); drag(el, s[0] * pw, s[1] * ph);
+      if (port || sr.right - br.right < pw + 20) { tx = (i % cols) * (stage.clientWidth - 30 - pw) / Math.max(1, cols - 1) - (stage.clientWidth - 30 - w) / 2 + Math.random() * 8; ty = h + 14 + Math.random() * Math.max(0, Math.min(16, avail - h - ph - 18)); }
+      el.dataset.gx = s[0] * pw; el.dataset.gy = s[1] * ph; el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.style.zIndex = 2 + i; board.appendChild(el); drag(el, s[0] * pw, s[1] * ph);
     });
     SB.say(SB.t('puzzleHint'));
   }
@@ -51,9 +51,12 @@
         var dx = parseFloat(el.style.left) - gx, dy = parseFloat(el.style.top) - gy, tol = Math.max(30, parseFloat(el.style.width) * 0.3);
         if (Math.abs(dx) < tol && Math.abs(dy) < tol) { el.style.left = gx + 'px'; el.style.top = gy + 'px'; el.style.zIndex = 1; el.style.boxShadow = 'none'; el.dataset.ok = 1; el.style.cursor = 'default';
           var a = SB.at(el); SB.stars(a[0], a[1], 5); SB.sfx.chime(); placed++;
-          if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 500); }
+          if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.lvSet('puzzle', lv); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 500); }
         } else SB.sfx.oops();
   }
-  addEventListener('resize', function () { clearTimeout(build.t); build.t = setTimeout(build, 300); });
+  var RW = stage.clientWidth, RH = stage.clientHeight; function bigResize() { var w = stage.clientWidth, h = stage.clientHeight, big = Math.abs(w - RW) > RW * 0.15 || Math.abs(h - RH) > RH * 0.3; if (big) { RW = w; RH = h; } return big; }
+  function onSize() { clearTimeout(build.t); build.t = setTimeout(function () { if (bigResize() || !placed) build();   /* keep placed pieces through iOS bar show/hide */ }, 300); }
+  /* the stage's own size (not the window): also catches the dock filling in after the first build */
+  if (window.ResizeObserver) new ResizeObserver(onSize).observe(stage); else addEventListener('resize', onSize);
   build();
 })();

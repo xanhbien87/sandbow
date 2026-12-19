@@ -36,14 +36,14 @@
     if (block.x1 - block.x0 < 10) return;
     var s = block.stripes.filter(function (s) { return s.x + s.w > block.x0; })[0], w = Math.min(SL, block.x1 - block.x0);
     falling.push({ x: block.x0 - 0, w: w, r: 0, vr: 0.02, pat: s.pat, t: 0 }); block.x0 += w;
-    for (var i = 0; i < 26; i++) crumbs.push({ x: block.x0 - Math.random() * w, y: Y0 + Math.random() * BH, vx: -Math.random() * 3, vy: -Math.random() * 3, c: SB.color(s.c).hex });
+    for (var i = 0; i < 60; i++) crumbs.push({ x: block.x0 - Math.random() * w, y: Y0 + Math.random() * BH, vx: -Math.random() * 3, vy: -Math.random() * 3, c: SB.color(s.c).hex });
         SB.sfx.squish(); SB.say(SB.color(s.c).name); cuts++; SB.track('cut', 3);
     if (block.x1 - block.x0 < 10) setTimeout(function () { SB.win({ msg: SB.t('sliceDone'), emoji: '🔪', again: newBlock, next: newBlock, video: (SB.cfg.pics[0] || {}).video }); }, 700);
   }
   var start = null;
   cv.addEventListener('pointerdown', function (e) { start = SB.pt(cv, e); knife = [start, start]; SB.grab(cv, e); });
   cv.addEventListener('pointermove', function (e) { if (!start) return; var p = SB.pt(cv, e); knife = [start, p];
-    if (Math.abs(p[1] - start[1]) > BH * 0.6 && p[1] > Y0 + BH * 0.5) { cut(); start = null; setTimeout(function () { knife = null; }, 120); } });
+    if (Math.hypot(p[0] - start[0], p[1] - start[1]) > BH * 0.3) {   /* round 2: any clear swipe (30% of the block) cuts; 2-year-olds rarely swipe straight down the full height */ cut(); start = null; setTimeout(function () { knife = null; }, 120); } });
   cv.addEventListener('pointerup', function () { if (start && knife && Math.abs(knife[1][1] - knife[0][1]) < 15) cut(); start = null; knife = null; });
   document.getElementById('newb').onclick = function () { SB.sfx.tap(); newBlock(); };
   function fit() { SB.fit(cv, stage.clientWidth - 24, stage.clientHeight - 24); } addEventListener('resize', fit);

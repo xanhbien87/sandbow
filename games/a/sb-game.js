@@ -39,9 +39,9 @@
     s.buffer = b; s.connect(f1); f1.connect(f2); f2.connect(g); g.connect(master); s.start(t0);
   }
   var streak = 0, lastGood = 0;
-  /* short haptic tick on Android (iOS Safari has no vibrate); off together with sound */
-  SB.haptic = function (p) { if (!SB.sound) return; try { if (navigator.vibrate) navigator.vibrate(p || 10); } catch (e) {} };
-  var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+  /* no vibration (Sandbow standard: no haptics for 2-6 y/o); kept as a no-op so callers stay valid */
+  SB.haptic = function () {};
+  var PENTA = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];   /* C major C5..C6: SONG indices in g-piano.js are scale degrees */
   SB.sfx = {
     pop: function () { if (!SB.sound || !ctx()) return; tone(700 + Math.random() * 300, ac.currentTime, 0.12, 'sine', 0.3, null, 180); },
     tap: function () { if (!SB.sound || !ctx()) return; tone(880, ac.currentTime, 0.06, 'triangle', 0.12); },
@@ -86,7 +86,7 @@
   SB.music = {
     start: function () { if (!SB.musicOn || !ctx() || mTimer) return; musicGain.gain.cancelScheduledValues(ac.currentTime); musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.6); mNext = ac.currentTime + 0.1; mTimer = setInterval(schedule, 100); },
     stop: function () { if (!mTimer) return; clearInterval(mTimer); mTimer = null; if (ac) musicGain.gain.setTargetAtTime(0, ac.currentTime, 0.2); },
-    duck: function (ms) { if (!ac || !mTimer) return; musicGain.gain.setTargetAtTime(0.08, ac.currentTime, 0.05); setTimeout(function () { if (mTimer) musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.3); }, ms || 1200); }
+    duck: function (ms) { if (!ac || !mTimer) return; musicGain.gain.setTargetAtTime(0.032, ac.currentTime, 0.05);   /* -20 dB under speech (bible §audio) */ setTimeout(function () { if (mTimer) musicGain.gain.setTargetAtTime(0.32, ac.currentTime, 0.3); }, ms || 1200); }
   };
   document.addEventListener('visibilitychange', function () { if (document.hidden) { SB.music.stop(); if (SB.voiceStop) SB.voiceStop(); try { speechSynthesis.cancel(); } catch (e) {} } else if (SB.unlocked) SB.music.start(); });
 
@@ -198,6 +198,13 @@
   /* sticker book (dieu-phoi 18/12): ONLY sticker ids on this device (browser storage key "sbg-stickers"), no player id, no time,
      never sent. Off unless the build sets C.book (after /privacy/ says so); always off in embeds and portal builds. */
   SB.BOOK = 'sbg-stickers';
+  /* round 3: the level reached in each game (a small number per game, key "sbg-level"), same rules as the sticker book:
+     this device only, never sent, off in embeds/portals and until /privacy/ says so (C.book). */
+  SB.LEVEL = 'sbg-level';
+  SB.lvGet = function (g, d) { if (!C.book || C.embed || C.portal) return d || 0; try { var o = JSON.parse(localStorage.getItem(SB.LEVEL) || '{}'); return typeof o[g] === 'number' ? o[g] : d || 0; } catch (e) { return d || 0; } };
+  SB.lvSet = function (g, v) { if (!C.book || C.embed || C.portal) return; try { var o = JSON.parse(localStorage.getItem(SB.LEVEL) || '{}'); o[g] = v; localStorage.setItem(SB.LEVEL, JSON.stringify(o)); } catch (e) {} };
+  /* adaptive step: up after a clean round, down after a hard one, else stay (bible: no lock, no shame) */
+  SB.lvNext = function (lv, max, misses, tries) { var r = tries ? misses / tries : 0; return r <= 0.5 ? Math.min(lv + 1, max) : r > 1.5 ? Math.max(lv - 1, 0) : lv; };
   SB.award = function (o) {
     if (!C.book || C.embed || C.portal) return [];
     var g = (C.game || '').slice((C.lang || '').length + 1), m = /\/videos\/(.+?)-sand-painting\//.exec(o.video || ''), ids = ['g:' + g].concat(m ? ['p:' + m[1]] : []), have = [], fresh = [];
@@ -270,17 +277,52 @@
       setInterval(function () { if (document.hidden) return; secs++; if (B[secs]) SB.track(B[secs]); }, 1000); }, { capture: true });
   });
 
-  /* idle nudge (Sago Mini lesson: open play + a clear next step): after 8 s without a touch, repeat the current hint
-     (bubble pulse + spoken), at most 3 times until the child touches again. Never while the win card is up. */
+  /* Guidance hand (round 2, bible §FTUE): show, don't tell. A child who has not touched yet sees the hand do the move once
+     (1.2 s after load). Idle ladder after the last touch: 5 s the target wiggles, 10 s the hand shows the move, 15 s the
+     hand + the spoken hint; then the ladder starts again, 3 rounds at most until the child touches. Never over the win card.
+     Each game may set SB.hintTarget = function () { return {el, kind: 'tap'|'drag'|'rub'|'swipe', to: [x, y]} };
+     otherwise a per-game default below is used. */
+  var HINT = {
+    'sand-painting': function () { return { el: q('#stage canvas'), kind: 'tap' }; },
+    'sand-cutting': function () { return { el: q('#stage canvas.board') || q('#stage canvas'), kind: 'swipe' }; },
+    'peel-and-reveal': function () { return { el: q('#stage .board'), kind: 'rub' }; },
+    'puzzle': function () { var p = q('#stage .pz:not([data-ok])'), b = q('#stage .board'); if (!p || !b || p.dataset.gx == null) return p && { el: p, kind: 'tap' };
+      var r = b.getBoundingClientRect(); return { el: p, kind: 'drag', to: [r.left + +p.dataset.gx + p.offsetWidth / 2, r.top + +p.dataset.gy + p.offsetHeight / 2] }; },
+    'memory-match': function () { return { el: q('#stage .mc:not(.on):not(.done)'), kind: 'tap' }; },
+    'color-match': function () { var t = (q('#bubble') || {}).textContent || ''; return { el: [].filter.call(document.querySelectorAll('#stage button'), function (b) { var l = b.getAttribute('aria-label'); return l && t.toLowerCase().indexOf(l.toLowerCase()) >= 0; })[0], kind: 'tap' }; },
+    'color-mixing': function () { return { el: q('#dock button:not(.on)') || q('#dock button'), kind: 'tap' }; },
+    'bubble-pop': function () { var t = ((q('#tg') || {}).textContent || '').trim().toLowerCase(); return { el: [].filter.call(document.querySelectorAll('#stage button'), function (b) { var r = b.getBoundingClientRect(); var dk = (q('#dock') || document.body).getBoundingClientRect(); return (b.getAttribute('aria-label') || '').toLowerCase() === t && r.top > 120 && r.bottom < dk.top - 30; })[0], kind: 'tap' }; },
+    'rainbow-piano': function () { var bs = document.querySelectorAll('#stage button'); return { el: [].filter.call(bs, function (b) { return b.style.outline.indexOf('solid') >= 0; })[0] || bs[2], kind: 'tap' }; },
+    'dress-up': function () { return { el: q('#dock .pics:not(#pics) button') || q('#dock button'), kind: 'tap' }; }
+  };
+  function q(s) { return document.querySelector(s); }
+  function hintTarget() { var g = (location.pathname.match(/\/games\/([a-z-]+)\//) || [])[1], f = SB.hintTarget || HINT[g]; try { var t = f && f(); return t && t.el && t.el.getClientRects().length ? t : null; } catch (e) { return null; } }
+  var hand = null, handAnim = null;
+  function stopHand() { if (handAnim) { try { handAnim.cancel(); } catch (e) {} handAnim = null; } if (hand) hand.style.opacity = '0'; }
+  SB.showHand = function (t) {
+    t = t || hintTarget(); if (!t) return false;
+    if (!hand) { hand = document.createElement('div'); hand.setAttribute('aria-hidden', 'true'); hand.className = 'sb-hand'; hand.textContent = '👆'; document.body.appendChild(hand); }
+    var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = Math.min(r.width, 260) * 0.35, h = Math.min(r.height, 260) * 0.35, k, P = function (x, y, s) { return { transform: 'translate(' + (x - 20) + 'px,' + (y - 6) + 'px) scale(' + (s || 1) + ')' }; };
+    if (t.kind === 'drag' && t.to) k = [P(cx, cy), P(cx, cy, 0.85), P(t.to[0], t.to[1], 0.85), P(t.to[0], t.to[1])];
+    else if (t.kind === 'rub') k = [P(cx - w, cy - h / 2), P(cx + w, cy - h / 3), P(cx - w, cy), P(cx + w, cy + h / 3), P(cx - w, cy + h / 2)];
+    else if (t.kind === 'swipe') k = [P(cx, r.top + r.height * 0.15), P(cx, r.top + r.height * 0.15, 0.85), P(cx, r.bottom - r.height * 0.15, 0.85), P(cx, r.bottom - r.height * 0.15)];
+    else k = [P(cx + 30, cy + 40), P(cx, cy), P(cx, cy, 0.8), P(cx, cy), P(cx, cy, 0.8), P(cx, cy)];
+    stopHand(); hand.style.opacity = '1';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { hand.style.transform = k[k.length - 1].transform; setTimeout(stopHand, 1600); return true; }
+    handAnim = hand.animate(k, { duration: t.kind === 'tap' ? 1400 : 1800, easing: 'ease-in-out', iterations: 2 }); handAnim.onfinish = stopHand; return true;
+  };
+  SB.wiggle = function (t) { t = t || hintTarget(); if (!t || !t.el.animate) return; t.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08) rotate(-3deg)' }, { transform: 'scale(1.08) rotate(3deg)' }, { transform: 'scale(1)' }], { duration: 700 }); };
   document.addEventListener('DOMContentLoaded', function () {
-    var last = Date.now(), n = 0;
-    document.addEventListener('pointerdown', function () { last = Date.now(); n = 0; }, { capture: true });
+    var last = Date.now(), step = 0, rounds = 0, touched = false;
+    document.addEventListener('pointerdown', function () { last = Date.now(); step = 0; rounds = 0; touched = true; stopHand(); }, { capture: true });
+    (function demo(k) { setTimeout(function () { if (touched || document.hidden) return; if (!SB.showHand() && k < 4) demo(k + 1); }, 1200); })(0);   /* first-time demo (retries while the target is not on screen yet, e.g. rising bubbles) */
     setInterval(function () {
-      if (document.hidden || n >= 3 || Date.now() - last < 8000) return;
-      var w = document.getElementById('win'), b = document.getElementById('bubble');
-      if (!b || (w && w.classList.contains('on'))) return;
-      n++; last = Date.now(); SB.bubble(b.textContent); if (SB.say && b.textContent) SB.say(b.textContent);
-    }, 1000);
+      var w = document.getElementById('win'), b = document.getElementById('bubble'), idle = Date.now() - last;
+      if (document.hidden || rounds >= 3 || (w && w.classList.contains('on'))) return;
+      if (step === 0 && idle >= 5000) { step = 1; SB.wiggle(); }
+      else if (step === 1 && idle >= 10000) { step = 2; SB.showHand(); }
+      else if (step === 2 && idle >= 15000) { step = 0; rounds++; last = Date.now(); SB.showHand(); if (b && b.textContent) { SB.bubble(b.textContent); if (SB.say) SB.say(b.textContent); } }
+    }, 500);
   });
   /* portals: no-op adapter by default; a portal build swaps in window.SBPortal with its SDK calls */
   SB.portal = window.SBPortal || { ready: function () {}, start: function () {}, stop: function () {}, brk: function () { return Promise.resolve(); } };

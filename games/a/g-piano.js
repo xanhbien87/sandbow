@@ -4,7 +4,7 @@
   'use strict';
   var stage = document.getElementById('stage'), dock = document.getElementById('dock');
   var BARS = ['red', 'orange', 'yellow', 'green', 'lightblue', 'blue', 'purple', 'pink'], said = {}, song = null, pos = 0;
-  var SONG = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];
+  var SONGS = [[0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0], [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4], [2, 1, 0, 2, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 0], [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1]], si = -1, SONG = SONGS[0];   /* Twinkle, Mary Had a Little Lamb, Hot Cross Buns, Ode to Joy (all public domain) */
   var host = document.createElement('div'); host.style.cssText = 'display:flex;gap:clamp(6px,1.6vw,14px);align-items:center;justify-content:center;width:100%;max-width:900px;height:min(70%,360px)'; stage.appendChild(host);
   var PORT = stage.clientHeight > stage.clientWidth * 1.1;   // narrow phones: bars stacked as a vertical xylophone, each full width (>= 48 px targets)
   if (PORT) { host.style.display = 'grid'; host.style.gridTemplateColumns = '1fr 1fr'; host.style.gridAutoRows = 'minmax(64px,1fr)'; host.style.height = 'min(92%,620px)'; host.style.width = '100%'; host.style.gap = '8px'; }   /* narrow phones: 2 columns of 4 big bars (>= 64 px each, A01p) */
@@ -17,10 +17,11 @@
   function hit(i, b, e) {
     SB.sfx.note(i); b.style.transform = 'translateY(6px) scale(.97)'; setTimeout(function () { b.style.transform = ''; }, 120); SB.stars(e.clientX, e.clientY, 3, ['🎵', '🎶']); SB.track('note', 3);
     var k = BARS[i], now = Date.now(); if (!said[k] || now - said[k] > 2500) { said[k] = now; SB.bubble(SB.color(k).name); }
-    if (song) { if (i === SONG[pos]) { pos++; light(); if (pos >= SONG.length) { song = null; setTimeout(function () { SB.win({ msg: SB.t('songDone'), emoji: '🎹', again: start, next: start, video: (SB.cfg.pics[0] || {}).video }); }, 500); } } }
+    if (song) { if (i === SONG[pos]) { pos++; light(); if (pos >= SONG.length) { song = null; setTimeout(function () { SB.win({ msg: SB.t('songDone'), emoji: '🎹', again: function () { play(false); }, next: function () { play(true); }, video: (SB.cfg.pics[0] || {}).video }); }, 500); } } }
   }
   function light() { [].forEach.call(host.children, function (b, j) { b.style.outline = song && j === SONG[pos] ? '6px solid #fff' : ''; b.style.animation = song && j === SONG[pos] ? 'wob .6s infinite' : ''; }); }
-  function start() { song = true; pos = 0; SB.music.stop(); SB.say(SB.t('songHint')); light(); }
+  function start() { play(true); }
+  function play(adv) { if (adv || si < 0) si = (si + 1) % SONGS.length; SONG = SONGS[si]; song = true; pos = 0; SB.music.stop(); SB.say(SB.t('songHint')); light(); }
   document.getElementById('song').onclick = start;
   SB.bubble(SB.t('pianoHint'));
 })();

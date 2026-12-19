@@ -7,7 +7,7 @@
     g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.2); } catch (e) {} }
   document.addEventListener('pointerdown', function (e) {
     var t = e.target.closest && e.target.closest('.tile,.pick,.watch a,.watch button,.tabbar a');
-    if (!t) return; blip(t.classList.contains('pick') ? 523 : 660 + Math.random() * 300); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+    if (!t) return; blip(t.classList.contains('pick') ? 523 : 660 + Math.random() * 300);
   }, { capture: true });
   /* hold 1.2 s then let go (release = user activation, so the new tab is allowed on phones); keyboard: hold Enter/Space */
   [].forEach.call(document.querySelectorAll('[data-hold]'), function (el) {
@@ -34,5 +34,5 @@
     var im = document.createElement('img'); im.src = it.img; im.alt = on ? it.n : ''; im.loading = 'lazy'; d.appendChild(im); box.appendChild(d); });
   sec.querySelector('.cnt').textContent = n + ' / ' + H.items.length; sec.hidden = false;
   var del = document.getElementById('bookDel');
-  if (del) del.onclick = function () { if (confirm(H.ask)) { try { localStorage.removeItem('sbg-stickers'); } catch (e) {} location.reload(); } };
+  if (del) del.onclick = function () { if (confirm(H.ask)) { try { localStorage.removeItem('sbg-stickers'); localStorage.removeItem('sbg-level'); } catch (e) {} location.reload(); } };
 })();

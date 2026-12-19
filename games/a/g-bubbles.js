@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = SB.cfg, stage = document.getElementById('stage'), dock = document.getElementById('dock');
-  var POOL = ['red', 'yellow', 'blue', 'green', 'orange', 'purple', 'pink'], target, got = 0, NEED = 8, level = 0, live = [];
+  var POOL = ['red', 'yellow', 'blue', 'green', 'orange', 'purple', 'pink'], target, got = 0, NEED = 8, level = SB.lvGet('bubbles', 0), live = [];
   stage.style.alignItems = 'stretch';
   var field = document.createElement('div'); field.style.cssText = 'position:relative;flex:1;overflow:hidden;border-radius:24px'; stage.appendChild(field);
   dock.innerHTML = '<div id="tg" style="display:flex;align-items:center;gap:10px;font:700 1.3rem var(--f-head)"></div><div class="meter"><i id="m"></i></div>';
@@ -15,7 +15,7 @@
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c.name);
     b.style.cssText = 'all:unset;position:absolute;cursor:pointer;width:' + s + 'px;height:' + s + 'px;border-radius:50%;left:' + (Math.random() * (field.clientWidth - s)) + 'px;top:' + field.clientHeight + 'px;' +
       'background:radial-gradient(circle at 30% 28%,#fff9 0 14%,transparent 15%),' + (C.swatch[k] ? 'url(' + C.assets + C.swatch[k] + ') center/cover' : c.hex) + ';box-shadow:inset 0 0 0 4px #fff8,0 6px 14px #0002';
-    var o = { el: b, y: field.clientHeight, v: 0.6 + Math.random() * 0.6 + level * 0.1, w: Math.random() * 6, k: k, x: parseFloat(b.style.left) };
+    var o = { el: b, y: field.clientHeight, v: 0.6 + Math.random() * 0.6 + Math.min(level, 5) * 0.1, w: Math.random() * 6, k: k, x: parseFloat(b.style.left) };
     b.onpointerdown = function (e) { e.preventDefault(); pop(o, e); }; field.appendChild(b); live.push(o);
   }
   function pop(o, e) { if (o.dead) return; o.dead = true; o.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)', opacity: 0 }], { duration: 180 }).onfinish = function () { o.el.remove(); };
@@ -23,9 +23,10 @@
   /* the rest runs after the pop's first frame (INP on small phones) */
   function after(o, ex, ey) { SB.stars(ex, ey, 6, ['✨', '💧']);
     if (o.k === target) { got++; SB.sfx.chime(); document.getElementById('m').style.width = (got / NEED * 100) + '%'; SB.track('pop', 3);
-      if (got >= NEED) { got = 0; level++; SB.win({ msg: SB.t('popDone'), emoji: '🫧', again: function () { document.getElementById('m').style.width = '0'; pickTarget(); }, next: function () { document.getElementById('m').style.width = '0'; pickTarget(); }, video: (C.pics[0] || {}).video }); }
+      if (got >= NEED) { got = 0; level++; SB.lvSet('bubbles', level); SB.win({ msg: SB.t('popDone'), emoji: '🫧', again: function () { document.getElementById('m').style.width = '0'; pickTarget(); }, next: function () { document.getElementById('m').style.width = '0'; pickTarget(); }, video: (C.pics[0] || {}).video }); }
     } else SB.say(SB.color(o.k).name); }
-  var t = 0; (function loop() { t++; live.forEach(function (o) { o.y -= o.v * 2; o.el.style.top = o.y + 'px'; o.el.style.left = (o.x + Math.sin((t + o.w * 40) / 30) * 12) + 'px'; if (o.y < -130) { o.dead = true; o.el.remove(); } });
-    live = live.filter(function (o) { return !o.dead; }); if (t % 45 === 0 && live.length < 9) spawn(); requestAnimationFrame(loop); })();
+  var t = 0, last = performance.now(), acc = 0; (function loop(now) { now = now || performance.now(); var f = Math.min(3, (now - last) / 16.667); last = now; t += f; acc += f;
+    live.forEach(function (o) { o.y -= o.v * 2 * f; o.el.style.transform = 'translate(' + (Math.sin((t + o.w * 40) / 30) * 12) + 'px,' + (o.y - field.clientHeight) + 'px)'; if (o.y < -130) { o.dead = true; o.el.remove(); } });
+    live = live.filter(function (o) { return !o.dead; }); if (acc >= 45) { acc -= 45; if (live.length < 9) spawn(); } requestAnimationFrame(loop); })();
   pickTarget(); for (var i = 0; i < 4; i++) setTimeout(spawn, i * 300);
 })();

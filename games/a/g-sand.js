@@ -13,8 +13,9 @@
   SB.picker(document.getElementById('pics'), function (p, i) { load(i); });
   function fit() { SB.fit(cv, stage.clientWidth - 30, stage.clientHeight - 30); }
   addEventListener('resize', fit);
+  var gen = 0;
   function load(i) {
-    pi = i; pic = C.pics[i]; won = false; if (pic.lh) { cv.width = 720; cv.height = pic.lh; fit(); }   /* final size now: no layout shift when the outline loads */ SB.select(document.getElementById('pics'), document.getElementById('pics').children[i]);
+    gen++; pi = i; pic = C.pics[i]; won = false; if (pic.lh) { cv.width = 720; cv.height = pic.lh; fit(); }   /* final size now: no layout shift when the outline loads */ SB.select(document.getElementById('pics'), document.getElementById('pics').children[i]);
     SB.load(C.assets + pic.line).then(function (im) {
       W = cv.width = im.width; H = cv.height = im.height; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0);
       base = x.getImageData(0, 0, W, H); painted = new Uint8Array(W * H); total = 0; for (var j = 0; j < W * H; j++) if (base.data[j * 4] > 128) total++;
@@ -44,15 +45,15 @@
     hist.push({ img: x.getImageData(0, 0, W, H), painted: painted.slice() }); if (hist.length > 10) hist.shift();
     var x0 = W, y0 = H, x1 = 0, y1 = 0; reg.forEach(function (p) { var px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; });
     var bw = x1 - x0 + 1, ord = ringOrder(reg, sx, sy);
-    var rgb = SB.color(col).rgb, frames = Math.min(34, 8 + (Math.sqrt(ord.length) / 6 | 0)), dur = frames * 16, t0 = performance.now(), done = 0; SB.pending = (SB.pending || 0) + 1;
+    var g0 = gen, rgb = SB.color(col).rgb, frames = Math.min(34, 8 + (Math.sqrt(ord.length) / 6 | 0)), dur = frames * 16, t0 = performance.now(), done = 0; SB.pending = (SB.pending || 0) + 1;
     SB.sfx.pour(frames * 16 + 250); SB.say(SB.color(col).name); SB.stars(ex, ey, 5, ['✨']); SB.track('pour', 3);
     /* time-based: a throttled or slow device finishes the pour on time instead of in slow motion */
-    (function step() { var id = x.getImageData(x0, y0, bw, y1 - y0 + 1), a = id.data, upto = Math.ceil(ord.length * Math.min(1, (performance.now() - t0) / dur));
+    (function step() { if (g0 !== gen) { SB.pending--; return; } var id = x.getImageData(x0, y0, bw, y1 - y0 + 1), a = id.data, upto = Math.ceil(ord.length * Math.min(1, (performance.now() - t0) / dur));
       for (var i = done; i < upto; i++) { var p = ord[i], j = ((((p / W) | 0) - y0) * bw + (p % W - x0)) * 4, v = (Math.random() * 36 - 18) | 0, s = Math.random() < 0.015 ? 45 : 0;
         a[j] = Math.max(0, Math.min(255, rgb[0] + v + s)); a[j + 1] = Math.max(0, Math.min(255, rgb[1] + v + s)); a[j + 2] = Math.max(0, Math.min(255, rgb[2] + v + s)); painted[p] = 1; }
       x.putImageData(id, x0, y0); done = upto; if (done < ord.length) requestAnimationFrame(step); else { SB.pending--; meter(); } })();
   };
-  document.getElementById('undo').onclick = function () { var h = hist.pop(); if (h) { x.putImageData(h.img, 0, 0); painted = h.painted; meter(); SB.sfx.tap(); } };
+  document.getElementById('undo').onclick = function () { gen++; var h = hist.pop(); if (h) { x.putImageData(h.img, 0, 0); painted = h.painted; meter(); SB.sfx.tap(); } };
   var start = Math.max(0, C.pics.findIndex(function (p) { return p.k === new URLSearchParams(location.search).get('pic'); }));
   load(start);
 })();
