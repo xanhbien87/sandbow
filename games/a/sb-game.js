@@ -7,8 +7,9 @@
   var C = window.SBG || {}, T = C.t || {}, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (C.pics || []).forEach(function (p) { if (!p.art) { p.art = p.k + '-art.webp'; p.card = p.k + '-card.webp'; p.thumb = p.k + '-thumb.webp'; } if (p.lh && !p.line) p.line = p.k + '-line.png'; if (p.video === 1) p.video = '/videos/' + p.k + '-sand-painting/'; });
   /* round 6: Christmas pictures only 1 Dec - 10 Jan (?xmas=1 forces them, for tests); the year-round pictures stay */
-  (function () { var d = new Date(), inSeason = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&]xmas=1\b/.test(location.search);
-    if (C.pics && !inSeason) { var keep = C.pics.filter(function (p) { return !p.xmas; }); if (keep.length >= 4) C.pics = keep; } })();
+  (function () { var d = new Date(), inSeason = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&](xmas=1|pic=)/.test(location.search);   // ?pic=<k> opens on that picture (links from video descriptions)
+    if (C.pics && !inSeason) { var keep = C.pics.filter(function (p) { return !p.xmas; }); if (keep.length >= 4) C.pics = keep; }
+    var q = /[?&]pic=([a-z0-9-]+)/.exec(location.search); if (q && C.pics) C.pics.some(function (p, i) { if (p.k !== q[1]) return false; C.pics.unshift(C.pics.splice(i, 1)[0]); return true; }); })();
   var SB = window.SB = { cfg: C, t: function (k, v) { var s = T[k] || k; for (var x in (v || {})) s = s.split('{' + x + '}').join(v[x]); return cap(s); } };
   function cap(s) { return s.replace(/^([¡¿«"\s]*)(\p{L})/u, function (m, a, b) { return a + b.toUpperCase(); }); }
   SB.cap = cap;
