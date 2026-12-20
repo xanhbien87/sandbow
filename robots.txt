@@ -1,45 +1,64 @@
 User-agent: Googlebot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: GPTBot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
+
+User-agent: Claude-User
+Allow: /
+Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 User-agent: Bingbot
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
+
+User-agent: Bytespider
+Disallow: /
 
 User-agent: *
 Allow: /
 Disallow: /e/
+Disallow: /*?pic=
 
 Sitemap: https://sandbowkids.com/sitemap.xml
