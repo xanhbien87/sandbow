@@ -4,14 +4,25 @@
   var stage = document.getElementById('stage'), dock = document.getElementById('dock');
   /* round 4: every one of the 9 pairs makes a colour (no dead taps); black darkens: black+red = brown, black+yellow = olive green */
   var MIX = { 'red+yellow': 'orange', 'blue+yellow': 'green', 'blue+red': 'purple', 'red+white': 'pink', 'blue+white': 'lightblue', 'black+white': 'grey', 'red+red': 'red', 'black+red': 'brown', 'black+yellow': 'green' }, NEED = 8;
-  var A = null, B = null, found = {}, goal = null, GOALS = ['orange', 'green', 'purple', 'pink', 'lightblue', 'grey', 'brown'];
+  var A = null, B = null, found = {}, goal = null, ALLG = ['orange', 'green', 'purple', 'pink', 'lightblue', 'grey', 'brown'];
+  /* 3 tiers (always changeable with the button in the dock): 1 = primary colours only (3 mixes), 2 = adds white (5), 3 = everything incl. black (7) */
+  var TIERS = [{ a: ['red', 'blue'], b: ['yellow', 'red'], g: ['orange', 'green', 'purple'] }, { a: ['red', 'blue'], b: ['yellow', 'white', 'red'], g: ['orange', 'green', 'purple', 'pink', 'lightblue'] }, { a: ['red', 'blue', 'black'], b: ['yellow', 'white', 'red'], g: ALLG }];
+  var tier = SB.lvGet('mix', 0), GOALS = TIERS[tier].g;
   stage.innerHTML = '<div style="display:flex;align-items:center;gap:clamp(10px,3vw,30px);flex-wrap:wrap;justify-content:center">' +
     '<div id="ca" class="cup"></div><div style="font:700 2.4rem var(--f-head)">+</div><div id="cb" class="cup"></div><div style="font:700 2.4rem var(--f-head)">=</div>' +
     '<div id="res" style="width:clamp(120px,26vw,200px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 8px #fff,0 0 0 4px #0001,0 8px 0 #0002;display:grid;place-items:center;font-size:48px">❔</div></div>';
   var st = document.createElement('style'); st.textContent = '.cup{width:clamp(90px,20vw,150px);aspect-ratio:1;border-radius:50%;background:#fff center/cover;box-shadow:inset 0 0 0 6px #fff,0 6px 0 #0002;display:grid;place-items:center;font-size:40px;color:#0003}@media (orientation:landscape) and (max-height:500px){.cup{width:min(26svh,100px)}#res{width:min(32svh,120px)!important}}'; document.head.appendChild(st);
   dock.innerHTML = '<div id="pa" style="display:flex;gap:8px"></div><div style="width:2px;height:50px;background:#0001"></div><div id="pb" style="display:flex;gap:8px"></div><div id="found" style="display:flex;gap:6px"></div>';
-  ['red', 'blue', 'black'].forEach(function (k) { document.getElementById('pa').appendChild(SB.swatch(k, function (kk, el) { A = kk; SB.select(document.getElementById('pa'), el); setCup('ca', kk); })); });
-  ['yellow', 'white', 'red'].forEach(function (k) { document.getElementById('pb').appendChild(SB.swatch(k, function (kk, el) { B = kk; SB.select(document.getElementById('pb'), el); setCup('cb', kk); })); });
+  function buildCups() { var pa = document.getElementById('pa'), pb = document.getElementById('pb'); pa.innerHTML = ''; pb.innerHTML = ''; A = null; B = null;
+    ['ca', 'cb'].forEach(function (id) { var c = document.getElementById(id); c.style.backgroundImage = ''; c.style.backgroundColor = '#fff'; c.textContent = ''; });
+    var r = document.getElementById('res'); r.style.background = '#fff'; r.textContent = '❔';
+    TIERS[tier].a.forEach(function (k) { pa.appendChild(SB.swatch(k, function (kk, el) { A = kk; SB.select(pa, el); setCup('ca', kk); })); });
+    TIERS[tier].b.forEach(function (k) { pb.appendChild(SB.swatch(k, function (kk, el) { B = kk; SB.select(pb, el); setCup('cb', kk); })); }); }
+  buildCups();
+  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'min-width:56px;min-height:56px'; modeBtn.setAttribute('aria-label', SB.t('mixMode'));
+  function paintMode() { modeBtn.textContent = ['●', '●●', '●●●'][tier]; }
+  modeBtn.onclick = function () { tier = (tier + 1) % 3; SB.lvSet('mix', tier); GOALS = TIERS[tier].g; SB.sfx.tap(); paintMode(); buildCups(); reset(); };
+  dock.appendChild(modeBtn); paintMode();
   function setCup(id, k) { var c = SB.cfg.swatch[k], el = document.getElementById(id); el.style.backgroundImage = c ? 'url(' + SB.cfg.assets + c + ')' : ''; el.style.backgroundColor = SB.color(k).hex; el.textContent = '';
     el.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 350 }); SB.sfx.tap(); SB.say(SB.color(k).name); mix(); }
   function mix() {

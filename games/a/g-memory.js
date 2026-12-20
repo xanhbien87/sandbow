@@ -6,7 +6,7 @@
   st.textContent = '.mm{display:grid;gap:clamp(8px,2vw,16px);justify-content:center}.mc{all:unset;cursor:pointer;width:var(--s);aspect-ratio:1;perspective:600px}' +
     '.mc i{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}.mc.on i{transform:rotateY(180deg)}' +
     '.mc b,.mc u{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 5px 0 #0002}' +
-    '.mc b{background:linear-gradient(135deg,#F7922E,#B45CC8);display:grid;place-items:center;font-size:calc(var(--s)*.4)}.mc u{transform:rotateY(180deg);background:#fff center/cover;border:4px solid #fff}.mc.done{animation:bob 1.6s ease-in-out infinite}';
+    '.mc b{background:linear-gradient(135deg,#F7922E,#B45CC8);display:grid;place-items:center;overflow:hidden}.mc b::before{content:\'\';position:absolute;width:42%;aspect-ratio:1;left:29%;top:20%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 16%,transparent 17%),#FFE066;box-shadow:0 0 0 calc(var(--s)*.03) #fff6}.mc b::after{content:\'\';position:absolute;left:-10%;right:-10%;bottom:-18%;height:46%;border-radius:50% 50% 0 0;background:#F6DFB3;box-shadow:0 calc(var(--s)*-.04) 0 #fff5}.mc u{transform:rotateY(180deg);background:#fff center/cover;border:4px solid #fff}.mc.done{animation:bob 1.6s ease-in-out infinite}';
   document.head.appendChild(st);
   var grid = document.createElement('div'); grid.className = 'mm'; stage.appendChild(grid);
   dock.innerHTML = '<div style="font:700 1.2rem var(--f-head)" id="lvl"></div><button class="kb" id="rs">🔄</button>';
@@ -16,7 +16,7 @@
     grid.style.gridTemplateColumns = 'repeat(' + cols + ',auto)'; grid.style.setProperty('--s', Math.max(64, Math.min(240, s)) + 'px'); grid.innerHTML = ''; open = []; left = n; miss = 0;
     document.getElementById('lvl').textContent = SB.t('level', { n: lv + 1 });
     cards.forEach(function (p, i) { var b = document.createElement('button'); b.className = 'mc'; b.type = 'button'; b.setAttribute('aria-label', SB.t('card'));
-      b.innerHTML = '<i><b>🏖️</b><u style="background-image:url(' + C.assets + p.card + ')"></u></i>'; b.dataset.k = p.k;
+      b.innerHTML = '<i><b></b><u style="background-image:url(' + C.assets + p.card + ')"></u></i>'; b.dataset.k = p.k;
       b.style.animation = 'pop .4s ' + (i * 0.05) + 's both'; b.onclick = function () { flip(b, p); }; grid.appendChild(b); });
     SB.say(SB.t('memoryHint'));
   }
