@@ -417,3 +417,7 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 
 /* r15: horizontally scrolling strips (picture row, dress-up rows, palettes) are their own scroll container, so .play{touch-action:none} does not reach them: a vertical swipe on them scrolled the whole page */
 .pics,.later,.dock .pal{touch-action:pan-x;overscroll-behavior:contain}
+
+/* r18 */
+.gt .ib{flex:none}
+@media (max-width:430px){.gt .lg{display:none}.gt{gap:4px;padding-left:6px;padding-right:6px}}   /* 6 x 56px buttons cannot fit a 320-390px bar: the logo link (a second way home; the brand is in the footer) gives way, gaps tighten - every button stays 56px (08 20/12, after r16 level button + r18) */
