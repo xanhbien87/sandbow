@@ -264,9 +264,14 @@
   document.addEventListener('DOMContentLoaded', function () {
     [].forEach.call(document.querySelectorAll('[data-hold]'), function (el) { SB.hold(el, 1200, function () { var u = el.getAttribute('data-hold');
       if (/^https?:/.test(u)) SB.open(u); else location.href = u; }); });
+    if (SB.cls) {   /* classroom mode extras load only when asked for (keeps every normal page under the 100 KB budget) */
+      document.body.classList.add('cls'); SB.open = function () {};
+      var cl = document.createElement('link'); cl.rel = 'stylesheet'; cl.href = '/games/a/sb-class.css'; document.head.appendChild(cl);
+      var cs = document.createElement('script'); cs.src = '/games/a/sb-class.js'; document.body.appendChild(cs);
+    }
     /* app-like: fullscreen toggle where the browser allows it (Android/desktop; iOS Safari has none) */
     var bar = document.querySelector('.gt'), mb = document.getElementById('musicBtn');
-    if (bar && mb && document.fullscreenEnabled && !C.embed && !C.portal) { var fb = document.createElement('button'); fb.className = 'ib'; fb.type = 'button'; fb.setAttribute('aria-label', SB.t('fullscreen') || 'Full screen'); fb.textContent = '⛶';
+    if (bar && mb && document.fullscreenEnabled && (!C.embed || SB.cls) && !C.portal) { var fb = document.createElement('button'); fb.className = 'ib'; fb.type = 'button'; fb.setAttribute('aria-label', SB.t('fullscreen') || 'Full screen'); fb.textContent = '⛶';
       fb.onclick = function () { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {} }; bar.insertBefore(fb, mb); }
     /* every kid button gives a tiny haptic tick */
     document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.kb,.sw,.pics button,.ib,.picks button')) SB.haptic(8); }, { capture: true });
@@ -295,7 +300,9 @@
      nothing about the device. Counted as paths in Cloudflare's server-side analytics (aggregate only). Each event at most
      `cap` times per page view so a toddler mashing the screen cannot inflate numbers. */
   var sent = {};
+  SB.cls = /[?&]class=1(&|$)/.test(location.search) && !C.portal;   /* classroom mode (dieu-phoi 20/12): full screen, big buttons, nothing leaves the page, nothing counted */
   SB.track = function (evt, cap) {
+    if (SB.cls) return;
     if (!C.track || !C.game) return; var k = evt; sent[k] = (sent[k] || 0) + 1; if (sent[k] > (cap || 1)) return;
     try { fetch(C.track + C.game + '/' + evt + '/', { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () {}); } catch (e) {}
   };

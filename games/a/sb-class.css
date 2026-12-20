@@ -1,0 +1,8 @@
+/* round 10: classroom mode (?class=1): big text, big buttons, no way out of the page */
+body.cls .adult,body.cls footer,body.cls .gt .lg,body.cls .gt .langs,body.cls .gate,body.cls .more,body.cls .rb,body.cls .picks-t{display:none!important}
+body.cls .ib{width:76px;height:76px;font-size:34px;border-radius:22px}
+body.cls .kb{min-width:84px;min-height:84px;font-size:1.5rem}body.cls .kb.big{min-height:96px;font-size:1.75rem}
+body.cls .title-bubble{font-size:1.9rem;padding:10px 28px}
+body.cls .sw{width:84px;height:84px}
+body.cls .play{height:calc(100svh - 92px)!important}
+body.cls .gt a.ib{display:none!important}
