@@ -386,3 +386,24 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 .gt .lg{min-height:56px;min-width:56px;display:inline-flex;align-items:center;gap:6px}
 .pics button{width:72px;height:72px}
 .sw{width:64px;height:64px}
+
+/* round 8: Sand Sort tubes */
+.tubes{display:flex;flex-wrap:wrap;gap:14px 12px;justify-content:center;align-items:flex-end;padding:8px 6px;max-width:100%}
+.tube{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column-reverse;overflow:hidden;border:4px solid #ffffffd9;border-top-color:#ffffff66;border-radius:8px 8px 30px 30px;background:#ffffff55;box-shadow:0 0 0 2px #0002,inset 0 0 10px #0001,0 5px 0 #0002;transition:transform .15s,box-shadow .15s}
+.tube.up{transform:translateY(-14px);box-shadow:0 0 0 3px #FFC400,0 12px 0 #0002}
+.tube:focus-visible{outline:4px solid #7c4dff;outline-offset:3px}
+.tube .ly{display:block;width:100%;background-size:cover;background-position:center;box-shadow:inset 0 -2px 0 #0002;transition:height .25s}
+#undo{flex:0 0 auto;min-width:64px;min-height:64px}
+
+/* round 9: Unicorn Cake Shop */
+.cakewrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.ordercard{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:4px 12px;box-shadow:0 0 0 3px #FFD6E7,0 4px 0 #0002}
+.ordercake svg{width:120px;height:auto;display:block}
+.cakeboard{width:min(92vw,420px)}.cakeboard svg{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
+.cakehint{width:100%;height:auto;display:block;opacity:.7}#dock.cake{gap:6px}#dock.cake .kb{box-sizing:border-box;padding:0 4px;min-width:56px;width:56px}#dock.cake .kb svg{width:36px;height:36px}#dock.cake .kb.shape{width:auto;min-width:64px}
+.kb.shape{padding:0 6px}.kb svg.mini{width:64px;height:auto}
+.kb.on{box-shadow:0 0 0 4px #7c4dff,0 5px 0 #0003}.kb.ok{background:#8de0a5}
+.cakeshelf{display:flex;gap:6px;min-height:0;flex-wrap:wrap;justify-content:center}.cakeshelf svg{width:52px;height:auto}
+
+/* round 9c: cake shelf clear button */
+.cakeshelf .kb.trash{min-width:56px;min-height:56px;width:56px;box-sizing:border-box;padding:0;font-size:1.3rem}
