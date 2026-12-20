@@ -54,9 +54,10 @@ Ten free HTML5 browser games for children aged 2-6, made by Sandbow from real sa
 - [Sand sort](https://sandbowkids.com/games/sand-sort/): Pour colored sand between tubes until every tube has one color. A calm sorting puzzle for kids 3–7. Free, no ads, no download. Practices: sorting by color; planning one move ahead (early problem solving); patience and trying again. One round: about 2–6 minutes. Embed: https://sandbowkids.com/games/embed/sand-sort/
 - [Unicorn cake shop](https://sandbowkids.com/games/cake-shop/): Decorate a cake: pick a shape, sand-colored frosting and toppings like strawberries and a unicorn horn. Free cake game for kids 3–8. No ads, no download. Practices: choosing and matching colors and shapes; counting toppings (1 to 3); following a picture order step by step. One round: about 3–8 minutes. Embed: https://sandbowkids.com/games/embed/cake-shop/
 
-## Coloring pages by picture (33 pictures x 5 languages)
+## Coloring pages by picture (34 pictures x 5 languages)
 - [Santa Claus waving](https://sandbowkids.com/coloring-pages/santa-claus-waving/): 5 shapes to color, ages 2–4
 - [Gingerbread house](https://sandbowkids.com/coloring-pages/gingerbread-house/): 10 shapes to color, ages 2–4
+- [Snowman with a red hat](https://sandbowkids.com/coloring-pages/snowman-with-a-red-hat/): 9 shapes to color, ages 2–4
 - [Christmas tree with a star](https://sandbowkids.com/coloring-pages/christmas-tree-with-a-star/): 8 shapes to color, ages 2–4
 - [Santa with tree and gift bag](https://sandbowkids.com/coloring-pages/santa-with-tree-and-gift-bag/): 8 shapes to color, ages 2–4
 - [Snowy house and snowman](https://sandbowkids.com/coloring-pages/snowy-house-and-snowman/): 16 shapes to color, ages 3–6
