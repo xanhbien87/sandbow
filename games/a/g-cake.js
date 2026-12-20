@@ -7,9 +7,12 @@
   var stage = document.getElementById('stage'), dock = document.getElementById('dock'), NS = 'http:' + '//www.w3.org/2000/svg';
   var SHAPES = ['round', 'heart', 'tall'], FROSTS = ['pink', 'white', 'purple', 'yellow'], TOPS = ['strawberry', 'star', 'horn', 'flower'];
   var RECTS = { round: [[62, 84, 238, 118]], heart: [[88, 86, 212, 140]], tall: [[96, 88, 204, 108], [70, 150, 230, 170]] };
-  var tier = SB.lvGet('cake', 0), round = 0, ROUNDS = 3, miss = 0, step = 1, sel = TOPS[0], cake, order, uid = 0;
+  var tier = SB.lvGet('cake', 0), round = 0, ROUNDS = 3, miss = 0, step = 1, sel = TOPS[0], cake, order, uid = 0, fails = 0;
   dock.classList.add('cake'); var wrap = document.createElement('div'); wrap.className = 'cakewrap'; stage.appendChild(wrap);
-  var card = document.createElement('div'); card.className = 'ordercard'; wrap.appendChild(card);
+  var card = document.createElement('div'); card.className = 'ordercard'; wrap.appendChild(card); wrap.style.position = 'relative';
+  /* mode button: free / order / exact count. Always available, so a child is never stuck in the order mode. */
+  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:0;right:4px;z-index:3;min-width:56px;width:56px;height:56px;padding:0;box-sizing:border-box;font-size:1.3rem';
+  modeBtn.onclick = function () { tier = (tier + 1) % 3; SB.lvSet('cake', tier); round = 0; miss = 0; SB.sfx.tap(); newCake(); }; wrap.appendChild(modeBtn);
   var board = document.createElement('div'); board.className = 'cakeboard'; wrap.appendChild(board);
   var shelf = document.createElement('div'); shelf.className = 'cakeshelf'; wrap.appendChild(shelf);
 
@@ -68,7 +71,7 @@
   }
 
   /* ---- steps ---- */
-  function newCake() { cake = { shape: '', frost: 'pink', tops: [] }; step = 1; order = newOrder(); drawCard(); render(); SB.say(SB.t(order ? 'cakeOrder' : 'cakeHint1')); }
+  function newCake() { cake = { shape: '', frost: 'pink', tops: [] }; step = 1; fails = 0; order = newOrder(); modeBtn.textContent = ['🍰', '📋', '🔢'][tier]; modeBtn.setAttribute('aria-label', SB.t('cakeMode')); drawCard(); render(); SB.say(SB.t(order ? 'cakeOrder' : 'cakeHint1')); }
   function btn(html, label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls || 'kb'; b.innerHTML = html; b.setAttribute('aria-label', label); b.onclick = fn; return b; }
   function render() {
     dock.innerHTML = ''; var undo = btn('↶', SB.t('undo'), back); undo.id = 'undo';
@@ -89,7 +92,8 @@
   }
   function finish() {
     if (step !== 3) return; try { document.activeElement.blur(); } catch (e) { }
-    if (!matches()) { miss++; SB.sfx.oops && SB.sfx.oops(); SB.say(SB.t(order ? 'cakeAlmost' : 'cakeEmpty')); board.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(2deg)' }, { transform: 'rotate(0)' }], { duration: 400 });
+    if (!matches() && order && fails >= 2) { fails = 0; cake.shape = order.shape; cake.frost = order.frost; cake.tops = []; var q = RECTS[cake.shape][0], n = order.tops.length; order.tops.forEach(function (t, i) { cake.tops.push({ t: t, x: q[0] + (q[2] - q[0]) * (i + 1) / (n + 1), y: (q[1] + q[3]) / 2 }); }); render(); SB.stars(innerWidth / 2, innerHeight / 2, 8); }
+    if (!matches()) { miss++; fails++; SB.sfx.oops && SB.sfx.oops(); SB.say(SB.t(order ? 'cakeAlmost' : 'cakeEmpty')); board.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(2deg)' }, { transform: 'rotate(0)' }], { duration: 400 });
       if (order) card.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 }); return; }
     SB.sfx.chime(); var r = SB.at(board); SB.stars(r[0], r[1], 14); SB.track('right', 3); keep(cake); round++;
     setTimeout(function () {

@@ -414,3 +414,6 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 
 /* numbers */
 @media (orientation:landscape) and (max-height:520px){.cakewrap{flex-direction:row;align-items:center;justify-content:center;gap:12px}.cakeboard{width:auto;flex:0 1 auto}.cakeboard svg{width:auto;height:min(calc(100vh - 150px),300px)}.cakewrap .ordercard{flex-direction:column;max-width:120px}}
+
+/* r15: horizontally scrolling strips (picture row, dress-up rows, palettes) are their own scroll container, so .play{touch-action:none} does not reach them: a vertical swipe on them scrolled the whole page */
+.pics,.later,.dock .pal{touch-action:pan-x;overscroll-behavior:contain}

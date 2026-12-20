@@ -232,6 +232,14 @@
      this device only, never sent, off in embeds/portals and until /privacy/ says so (C.book). */
   SB.LEVEL = 'sbg-level';
   SB.lvGet = function (g, d) { if (!C.book || C.embed || C.portal) return d || 0; try { var o = JSON.parse(localStorage.getItem(SB.LEVEL) || '{}'); return typeof o[g] === 'number' ? o[g] : d || 0; } catch (e) { return d || 0; } };
+  /* r16: a level button in the header for every game that has levels (memory, puzzle, match, sort, bubbles, peel, slice): a child can always go back to an easier level or try a harder one (criterion B1). Games with their own mode button are not listed. */
+  var LVMAX = { memory: 4, puzzle: 4, match: 4, sort: 3, bubbles: 4, peel: 3, slice: 3 }, lvKey = '';
+  SB.lvGet = (function (orig) { return function (g, d) { if (LVMAX[g] && !lvKey) { lvKey = g; setTimeout(addLvBtn, 0); } return orig(g, d); }; })(SB.lvGet);
+  function addLvBtn() {
+    var bar = document.querySelector('.gt'), mb = document.getElementById('musicBtn'); if (!bar || !mb || C.embed || C.portal || !C.book) return;
+    var b = document.createElement('button'); b.className = 'ib'; b.type = 'button'; b.id = 'lvBtn'; b.style.minWidth = '56px'; b.style.flex = 'none'; b.setAttribute('aria-label', SB.t('levelBtn')); b.textContent = String(Math.min(SB.lvGet(lvKey, 0), LVMAX[lvKey] - 1) + 1);
+    b.onclick = function () { SB.lvSet(lvKey, (Math.min(SB.lvGet(lvKey, 0), LVMAX[lvKey] - 1) + 1) % LVMAX[lvKey]); location.reload(); }; bar.insertBefore(b, mb);
+  }
   SB.lvSet = function (g, v) { if (!C.book || C.embed || C.portal) return; try { var o = JSON.parse(localStorage.getItem(SB.LEVEL) || '{}'); o[g] = v; localStorage.setItem(SB.LEVEL, JSON.stringify(o)); } catch (e) {} };
   /* adaptive step: up after a clean round, down after a hard one, else stay (bible: no lock, no shame) */
   SB.lvNext = function (lv, max, misses, tries) { var r = tries ? misses / tries : 0; return r <= 0.5 ? Math.min(lv + 1, max) : r > 1.5 ? Math.max(lv - 1, 0) : lv; };

@@ -43,7 +43,7 @@
     SB.say(SB.t('puzzleHint'));
   }
   function drag(el, gx, gy) {
-    el.addEventListener('pointerdown', function (e) { if (el.dataset.ok) return; SB.grab(el, e); el.style.zIndex = 99; el.style.transform = 'scale(1.06)'; SB.sfx.tap();
+    el.addEventListener('pointerdown', function (e) { if (el.dataset.ok) return; if (el.dataset.hx == null) { el.dataset.hx = el.style.left; el.dataset.hy = el.style.top; } SB.grab(el, e); el.style.zIndex = 99; el.style.transform = 'scale(1.06)'; SB.sfx.tap();
       var ox = e.clientX - parseFloat(el.style.left), oy = e.clientY - parseFloat(el.style.top);
       function mv(ev) { el.style.left = (ev.clientX - ox) + 'px'; el.style.top = (ev.clientY - oy) + 'px'; }
       el.addEventListener('pointermove', mv);
@@ -68,7 +68,12 @@
         if (Math.abs(dx) < tol && Math.abs(dy) < tol) { el.style.left = gx + 'px'; el.style.top = gy + 'px'; el.style.zIndex = 1; el.style.boxShadow = 'none'; el.dataset.ok = 1; el.style.cursor = 'default';
           var a = SB.at(el); SB.stars(a[0], a[1], 5); SB.sfx.chime(); placed++;
           if (placed === total) { SB.track('win_level', 4); SB.say(pic.name); setTimeout(function () { lv = Math.min(lv + 1, LV.length - 1); SB.lvSet('puzzle', lv); SB.win({ msg: SB.t('puzzleDone'), emoji: '🧩', again: build, next: function () { pi = (pi + 1) % C.pics.length; build(); }, video: pic.video }); }, 2000); }
-        } else SB.sfx.oops();
+        } else {
+          /* r17 (criterion A3): a wrong drop is never a failure: the piece glides back to the tray, and on the second miss the right spot glows */
+          SB.sfx.oops(); el._w = (el._w || 0) + 1;
+          if (el.dataset.hx != null) { el.style.transition = 'left .25s ease-out, top .25s ease-out'; el.style.left = el.dataset.hx; el.style.top = el.dataset.hy; setTimeout(function () { el.style.transition = ''; }, 300); }
+          if (el._w >= 2) { el._w = 0; var g = document.createElement('div'); g.style.cssText = 'position:absolute;left:' + gx + 'px;top:' + gy + 'px;width:' + el.style.width + ';height:' + el.style.height + ';border:4px solid #FFCB2E;border-radius:10px;box-sizing:border-box;pointer-events:none;z-index:50;animation:pop .4s both'; board.appendChild(g); setTimeout(function () { g.remove(); }, 1600); }
+        }
   }
   var RW = stage.clientWidth, RH = stage.clientHeight; function bigResize() { var w = stage.clientWidth, h = stage.clientHeight, big = Math.abs(w - RW) > RW * 0.15 || Math.abs(h - RH) > RH * 0.3; if (big) { RW = w; RH = h; } return big; }
   function onSize() { clearTimeout(build.t); build.t = setTimeout(function () { if (bigResize() || !placed) build();   /* keep placed pieces through iOS bar show/hide */ }, 300); }
