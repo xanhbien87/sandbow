@@ -408,3 +408,9 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 /* round 9c: cake shelf clear button */
 .cakeshelf .kb.trash{min-width:56px;min-height:56px;width:56px;box-sizing:border-box;padding:0;font-size:1.3rem}
 
+
+/* party */
+@media (orientation:landscape) and (max-height:520px){.cakewrap{flex-direction:row;align-items:center;justify-content:center;gap:12px}.cakeboard{width:auto;flex:0 1 auto}.cakeboard svg{width:auto;height:min(calc(100vh - 150px),300px)}.cakewrap .ordercard{flex-direction:column;max-width:120px}}
+
+/* numbers */
+@media (orientation:landscape) and (max-height:520px){.cakewrap{flex-direction:row;align-items:center;justify-content:center;gap:12px}.cakeboard{width:auto;flex:0 1 auto}.cakeboard svg{width:auto;height:min(calc(100vh - 150px),300px)}.cakewrap .ordercard{flex-direction:column;max-width:120px}}
