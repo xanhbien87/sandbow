@@ -13,7 +13,7 @@
   var board = document.createElement('div'); board.className = 'cakeboard'; wrap.appendChild(board);
   wrap.style.position = 'relative';
   /* mode button: free party / guest colour / guest age. Always available, so the free mode never disappears. */
-  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:4px;right:4px;z-index:3;min-width:56px;width:56px;height:56px;padding:0;box-sizing:border-box;font-size:1.5rem';
+  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:4px;right:4px;z-index:3;min-width:64px;width:64px;height:64px;padding:0;box-sizing:border-box;font-size:1.5rem';
   modeBtn.onclick = function () { tier = (tier + 1) % 3; SB.lvSet('party', tier); SB.sfx.tap(); newParty(); }; wrap.appendChild(modeBtn);
 
   function hex(c) { return SB.color(c).hex; }

@@ -4,11 +4,22 @@
    Config comes from window.SBG (written by tools/games_make.py). */
 (function () {
   'use strict';
+  var SB_SEASON = 'winter';
   var C = window.SBG || {}, T = C.t || {}, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (C.pics || []).forEach(function (p) { if (!p.art) { p.art = p.k + '-art.webp'; p.card = p.k + '-card.webp'; p.thumb = p.k + '-thumb.webp'; } if (p.lh && !p.line) p.line = p.k + '-line.png'; if (p.video === 1) p.video = '/videos/' + p.k + '-sand-painting/'; });
   /* round 6: Christmas pictures only 1 Dec - 10 Jan (?xmas=1 forces them, for tests); the year-round pictures stay */
-  (function () { var d = new Date(), inSeason = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&](xmas=1|pic=)/.test(location.search);   // ?pic=<k> opens on that picture (links from video descriptions)
+  (function () { var d = new Date(), inSeason = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&](xmas=1|pic=)/.test(location.search); if (/[?&]season=(spring|summer|autumn)/.test(location.search) && !/[?&](xmas=1|pic=)/.test(location.search)) inSeason = false;   // ?pic=<k> opens on that picture (links from video descriptions)
     if (C.pics && !inSeason) { var keep = C.pics.filter(function (p) { return !p.xmas; }); if (keep.length >= 4) C.pics = keep; }
+    /* r21: seasonal rotation. Every picture carries season tags; the pictures of the current season come first (stable order), year-round ones next,
+       the rest last. Seasons: winter Dec-Feb, spring Mar-May, summer Jun-Aug, autumn Sep-Nov (Christmas ones stay Dec 1 - Jan 10). ?season=summer forces a season (tests). */
+    var SEAS = { spring: 'flower-pot caterpillar mushroom-house rainbow-notebook rainbow-cup turtle-and-snail dinosaur-laundry cat-and-rabbit fruit-basket',
+      summer: 'crab sea-animals submarine-and-whale turtle-and-snail fast-food cotton-candy burger-and-snacks rainbow-cup yellow-bus fruit-basket ride-on-car',
+      autumn: 'yellow-bus rainbow-notebook fruit-basket mushroom-house big-house cat-and-hippo-doctors flower-pot dinosaur-laundry',
+      winter: 'snowman snowman-red-hat snowy-house-and-snowman gingerbread-house gingerbread-man gingerbread-baker big-house candy-canes',
+      year: 'birthday-cake unicorn-birthday strawberry-cake castle-and-unicorn prince-and-princess cotton-candy' };
+    var mm = /[?&]season=(spring|summer|autumn|winter)/.exec(location.search), mo = new Date().getMonth(), cur = mm ? mm[1] : (mo === 11 || mo < 2) ? 'winter' : mo < 5 ? 'spring' : mo < 8 ? 'summer' : 'autumn';
+    SB_SEASON = cur; var rank = function (p) { return (' ' + SEAS[cur] + ' ').indexOf(' ' + p.k + ' ') >= 0 ? 0 : (' ' + SEAS.year + ' ').indexOf(' ' + p.k + ' ') >= 0 ? 1 : p.xmas && inSeason ? 0 : 2; };
+    if (C.pics && !/[?&]pic=/.test(location.search)) C.pics = C.pics.map(function (p, i) { return { p: p, i: i, r: rank(p) }; }).sort(function (x, y) { return x.r - y.r || x.i - y.i; }).map(function (x) { return x.p; });
     var q = /[?&]pic=([a-z0-9-]+)/.exec(location.search); if (q && C.pics) C.pics.some(function (p, i) { if (p.k !== q[1]) return false; C.pics.unshift(C.pics.splice(i, 1)[0]); return true; }); })();
   var SB = window.SB = { cfg: C, t: function (k, v) { var s = T[k] || k; for (var x in (v || {})) s = s.split('{' + x + '}').join(v[x]); return cap(s); } };
   function cap(s) { return s.replace(/^([¡¿«"\s]*)(\p{L})/u, function (m, a, b) { return a + b.toUpperCase(); }); }
@@ -24,7 +35,7 @@
     if (document.hidden) return null;   /* B05: a hidden tab makes no new sound at all (timers, game loops, music) */
     if (!ac) {
       try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = 0.9; var lim = ac.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.2; master.connect(lim); lim.connect(ac.destination);   /* r22: gentle limiter, peaks stay under -1 dBFS */
       musicGain = ac.createGain(); musicGain.gain.value = 0.0; musicGain.connect(master);
     }
     if (ac.state === 'suspended') ac.resume();
@@ -65,6 +76,7 @@
     note: function (i) { if (!SB.sound || !ctx()) return; var f = PENTA[i % PENTA.length]; tone(f, ac.currentTime, 0.9, 'sine', 0.22); tone(f * 2, ac.currentTime, 0.4, 'sine', 0.05); },
     sparkle: function () { if (!SB.sound || !ctx()) return; var t = ac.currentTime; for (var i = 0; i < 4; i++) tone(1800 + Math.random() * 1400, t + i * 0.04, 0.15, 'sine', 0.05); }
   };
+  SB._au = { particles: function () { return particles.apply(0, arguments); }, ctx: ctx, tone: tone, master: function () { return master; } };   /* r25: sb-fx.js upgrades SB.sfx with these */
 
   /* ---------------- background music (public-domain tunes, music-box timbre) ---------------- */
   var N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880 };
@@ -129,6 +141,7 @@
     return vbuf[k]; }
   function vstop() { vseq++; vsrc.forEach(function (s) { try { s.stop(); } catch (e) {} }); vsrc = []; }
   SB.voiceStop = vstop;
+  SB.season = SB_SEASON;
   function tts(txt) { try { var u = new SpeechSynthesisUtterance(txt); u.lang = C.voice || 'en-US'; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.15;
       speechSynthesis.cancel(); speechSynthesis.speak(u); SB.music.duck(1400); } catch (e) {} }
   function clip(keys, txt) {
@@ -168,7 +181,8 @@
   }
   SB.confetti = function (x, y, n) { if (x == null) { x = innerWidth / 2; y = innerHeight / 3; }
     particles(x, y, n || 60, function (i) { var b = document.createElement('b'); b.style.background = COLS[i % COLS.length]; if (i % 3 === 0) b.style.borderRadius = '50%'; return b; }, 11, 1800); };
-  SB.stars = function (x, y, n, chars) { particles(x, y, n || 8, function (i) { var s = document.createElement('s'); s.textContent = (chars || ['✨', '⭐', '🌟'])[i % (chars || [0, 0, 0]).length]; return s; }, 6, 1000); };
+  /* r22: particles are our own vector shapes (no OS emoji): stars, hearts, and sand grains in the palette of the sand colours */
+  SB.stars = function (x, y, n, chars) { particles(x, y, n || 8, function (i) { var s = document.createElement('s'), c = (chars || ['star'])[i % (chars || ['star']).length]; s.className = /💖|💗|❤|🩷|♥/.test(c) ? 'hr' : 'st'; s.style.setProperty('--r', (0.8 + Math.random() * 0.6).toFixed(2)); return s; }, 6, 1000); };
   SB.grab = function (el, e) { try { el.setPointerCapture(e.pointerId); } catch (x) {} };
   SB.at = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
@@ -419,3 +433,6 @@
     var top = p.getBoundingClientRect().top + (window.scrollY || 0); document.documentElement.style.setProperty('--gt', Math.ceil(top) + 'px'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fitPlay); else fitPlay();
   addEventListener('resize', fitPlay); addEventListener('orientationchange', fitPlay); })();
+
+/* r25: non-critical visuals (vector icon set, sand-grain burst on tap) live in sb-fx.js, loaded after the page is interactive (keeps the HTML under 100 KB) */
+(function () { var x = document.createElement('script'); x.src = ((window.SBG || {}).assets || '/games/a/') + 'sb-fx.js?v=r25'; x.defer = true; document.head.appendChild(x); })();

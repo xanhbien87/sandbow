@@ -11,7 +11,7 @@
   dock.classList.add('cake'); var wrap = document.createElement('div'); wrap.className = 'cakewrap'; stage.appendChild(wrap);
   var card = document.createElement('div'); card.className = 'ordercard'; wrap.appendChild(card); wrap.style.position = 'relative';
   /* mode button: free / order / exact count. Always available, so a child is never stuck in the order mode. */
-  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:0;right:4px;z-index:3;min-width:56px;width:56px;height:56px;padding:0;box-sizing:border-box;font-size:1.3rem';
+  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:0;right:4px;z-index:3;min-width:64px;width:64px;height:64px;padding:0;box-sizing:border-box;font-size:1.3rem';
   modeBtn.onclick = function () { tier = (tier + 1) % 3; SB.lvSet('cake', tier); round = 0; miss = 0; SB.sfx.tap(); newCake(); }; wrap.appendChild(modeBtn);
   var board = document.createElement('div'); board.className = 'cakeboard'; wrap.appendChild(board);
   var shelf = document.createElement('div'); shelf.className = 'cakeshelf'; wrap.appendChild(shelf);

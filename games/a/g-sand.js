@@ -25,7 +25,7 @@
   function meter() { var n = 0; for (var j = 0; j < painted.length; j++) n += painted[j]; var r = n / total;
     document.getElementById('m').style.width = Math.min(100, r / 0.9 * 100) + '%';
     if (r > 0.9 && !won) { won = true; SB.stars(innerWidth / 2, innerHeight / 2, 14); SB.admire(C.assets + pic.art, function () { SB.win({ msg: SB.t('sandDone'), emoji: '🏖️', again: function () { load(pi); }, next: function () { load((pi + 1) % C.pics.length); }, video: pic.video }); }, 2600); } }
-  function region(sx, sy) { var d = base.data, out = [], seen = new Uint8Array(W * H), st = [sx + sy * W]; if (d[(sx + sy * W) * 4] < 128) return out;
+  function region(sx, sy) { if (sx < 0 || sy < 0 || sx >= W || sy >= H) return []; var d = base.data, out = [], seen = new Uint8Array(W * H), st = [sx + sy * W]; if (d[(sx + sy * W) * 4] < 128) return out;
     while (st.length) { var p = st.pop(); if (seen[p]) continue; seen[p] = 1; if (d[p * 4] < 128) continue; out.push(p); var px = p % W;
       if (px > 0) st.push(p - 1); if (px < W - 1) st.push(p + 1); if (p >= W) st.push(p - W); if (p < W * H - W) st.push(p + W); } return out; }
   cv.addEventListener('pointerdown', function (e) { var q0 = SB.pt(cv, e); SB.haptic(6); SB.sfx.tap();

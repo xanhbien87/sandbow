@@ -11,7 +11,7 @@
   var parts, pi, wps, idx, phase, counted, ord = [], lastMove = 0, hintTimer = 0, drawing = false, uid = 0, closing = false;
   dock.classList.add('cake'); var wrap = document.createElement('div'); wrap.className = 'cakewrap'; wrap.style.position = 'relative'; stage.appendChild(wrap);
   var board = document.createElement('div'); board.className = 'cakeboard'; wrap.appendChild(board);
-  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:4px;right:4px;z-index:3;min-width:56px;width:56px;height:56px;padding:0;box-sizing:border-box;font:800 1.2rem var(--f-head)';
+  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'position:absolute;top:4px;right:4px;z-index:3;min-width:64px;width:64px;height:64px;padding:0;box-sizing:border-box;font:800 1.2rem var(--f-head)';
   modeBtn.onclick = function () { tier = (tier + 1) % 3; SB.lvSet('numbers', tier); SB.sfx.tap(); round = 0; redo = 0; newRound(); }; wrap.appendChild(modeBtn);
 
   function ell(cx, cy, rx, ry, a0, a1, n) { var o = []; for (var k = 0; k <= n; k++) { var a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; o.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return o; }

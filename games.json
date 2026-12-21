@@ -1,0 +1,824 @@
+{
+ "version": "d8c2d49fcd",
+ "built": "2026-12-21",
+ "hub": {
+  "en": "/games/",
+  "es": "/es/juegos/",
+  "pt-br": "/pt-br/jogos/",
+  "de": "/de/spiele/",
+  "fr": "/fr/jeux/"
+ },
+ "games": {
+  "sand": {
+   "emoji": "🏖️",
+   "pages": {
+    "en": {
+     "url": "/games/sand-painting/",
+     "name": "Sand painting",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/pintura-con-arena/",
+     "name": "Pintura con arena",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/pintura-com-areia/",
+     "name": "Pintura com areia",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/sandbild-malen/",
+     "name": "Sandbild malen",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/tableau-de-sable/",
+     "name": "Tableau de sable",
+     "indexable": true
+    }
+   }
+  },
+  "slice": {
+   "emoji": "🔪",
+   "pages": {
+    "en": {
+     "url": "/games/sand-cutting/",
+     "name": "Sand cutting",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/cortar-arena/",
+     "name": "Cortar arena",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/cortar-areia/",
+     "name": "Cortar areia",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/sand-schneiden/",
+     "name": "Sand schneiden",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/couper-le-sable/",
+     "name": "Couper le sable",
+     "indexable": true
+    }
+   }
+  },
+  "dressup": {
+   "emoji": "👑",
+   "pages": {
+    "en": {
+     "url": "/games/dress-up/",
+     "name": "Dress up & decorate",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/vestir-y-decorar/",
+     "name": "Vestir y decorar",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/vestir-e-decorar/",
+     "name": "Vestir e decorar",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/anziehen-und-schmuecken/",
+     "name": "Anziehen & schmücken",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/habiller-et-decorer/",
+     "name": "Habiller et décorer",
+     "indexable": true
+    }
+   }
+  },
+  "bubbles": {
+   "emoji": "🫧",
+   "pages": {
+    "en": {
+     "url": "/games/bubble-pop/",
+     "name": "Color bubble pop",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/explotar-burbujas/",
+     "name": "Burbujas de colores",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/estourar-bolhas/",
+     "name": "Bolhas coloridas",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/blasen-platzen/",
+     "name": "Farbblasen",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/eclater-les-bulles/",
+     "name": "Bulles de couleurs",
+     "indexable": true
+    }
+   }
+  },
+  "match": {
+   "emoji": "🎯",
+   "pages": {
+    "en": {
+     "url": "/games/color-match/",
+     "name": "Where is the color?",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/adivina-el-color/",
+     "name": "¿Dónde está el color?",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/qual-e-a-cor/",
+     "name": "Cadê a cor?",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/farben-raten/",
+     "name": "Wo ist die Farbe?",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/devine-la-couleur/",
+     "name": "Où est la couleur ?",
+     "indexable": true
+    }
+   }
+  },
+  "mix": {
+   "emoji": "🧪",
+   "pages": {
+    "en": {
+     "url": "/games/color-mixing/",
+     "name": "Color mixing",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/mezclar-colores/",
+     "name": "Mezclar colores",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/misturar-cores/",
+     "name": "Misturar cores",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/farben-mischen/",
+     "name": "Farben mischen",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/melanger-les-couleurs/",
+     "name": "Mélanger les couleurs",
+     "indexable": true
+    }
+   }
+  },
+  "peel": {
+   "emoji": "🎁",
+   "pages": {
+    "en": {
+     "url": "/games/peel-and-reveal/",
+     "name": "Peel & reveal",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/raspa-y-descubre/",
+     "name": "Raspa y descubre",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/raspe-e-descubra/",
+     "name": "Raspe e descubra",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/rubbeln-und-entdecken/",
+     "name": "Rubbeln & entdecken",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/gratte-et-decouvre/",
+     "name": "Gratte et découvre",
+     "indexable": true
+    }
+   }
+  },
+  "memory": {
+   "emoji": "🃏",
+   "pages": {
+    "en": {
+     "url": "/games/memory-match/",
+     "name": "Memory match",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/memoria-parejas/",
+     "name": "Memoria",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/jogo-da-memoria/",
+     "name": "Jogo da memória",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/memory-spiel/",
+     "name": "Memory",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/jeu-de-memoire/",
+     "name": "Mémoire",
+     "indexable": true
+    }
+   }
+  },
+  "puzzle": {
+   "emoji": "🧩",
+   "pages": {
+    "en": {
+     "url": "/games/puzzle/",
+     "name": "Picture puzzle",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/rompecabezas/",
+     "name": "Rompecabezas",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/quebra-cabeca/",
+     "name": "Quebra-cabeça",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/puzzle/",
+     "name": "Bilderpuzzle",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/puzzle/",
+     "name": "Puzzle",
+     "indexable": true
+    }
+   }
+  },
+  "piano": {
+   "emoji": "🎹",
+   "pages": {
+    "en": {
+     "url": "/games/rainbow-piano/",
+     "name": "Rainbow piano",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/piano-arcoiris/",
+     "name": "Piano arcoíris",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/piano-arco-iris/",
+     "name": "Piano arco-íris",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/regenbogen-klavier/",
+     "name": "Regenbogen-Klavier",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/piano-arc-en-ciel/",
+     "name": "Piano arc-en-ciel",
+     "indexable": true
+    }
+   }
+  },
+  "sort": {
+   "emoji": "🧪",
+   "pages": {
+    "en": {
+     "url": "/games/sand-sort/",
+     "name": "Sand sort",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/ordenar-arena/",
+     "name": "Ordenar arena",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/separar-areia/",
+     "name": "Separar areia",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/sand-sortieren/",
+     "name": "Sand sortieren",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/trier-le-sable/",
+     "name": "Trier le sable",
+     "indexable": true
+    }
+   }
+  },
+  "cake": {
+   "emoji": "🎂",
+   "pages": {
+    "en": {
+     "url": "/games/cake-shop/",
+     "name": "Unicorn cake shop",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/pasteleria-unicornio/",
+     "name": "Pastelería unicornio",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/confeitaria-unicornio/",
+     "name": "Confeitaria unicórnio",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/einhorn-tortenladen/",
+     "name": "Einhorn-Tortenladen",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/patisserie-licorne/",
+     "name": "Pâtisserie licorne",
+     "indexable": true
+    }
+   }
+  },
+  "party": {
+   "emoji": "🎈",
+   "pages": {
+    "en": {
+     "url": "/games/birthday-party/",
+     "name": "Birthday party planner",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/fiesta-de-cumpleanos/",
+     "name": "Fiesta de cumpleaños",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/festa-de-aniversario/",
+     "name": "Festa de aniversário",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/geburtstagsparty/",
+     "name": "Geburtstagsparty",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/fete-d-anniversaire/",
+     "name": "Fête d’anniversaire",
+     "indexable": true
+    }
+   }
+  },
+  "numbers": {
+   "emoji": "🔢",
+   "pages": {
+    "en": {
+     "url": "/games/sand-numbers/",
+     "name": "Sand numbers",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/numeros-de-arena/",
+     "name": "Números de arena",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/numeros-de-areia/",
+     "name": "Números de areia",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/sandzahlen/",
+     "name": "Sandzahlen",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/chiffres-de-sable/",
+     "name": "Chiffres de sable",
+     "indexable": true
+    }
+   }
+  }
+ },
+ "episodes": {
+  "christmas-tree": {
+   "sand_game": true,
+   "line_regions": 25,
+   "play": [
+    "/games/sand-painting/?pic=christmas-tree",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "gingerbread-man": {
+   "sand_game": false,
+   "line_regions": 19,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "prince-and-princess": {
+   "sand_game": false,
+   "line_regions": 16,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "reindeer": {
+   "sand_game": false,
+   "line_regions": 24,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "santa-and-presents": {
+   "sand_game": false,
+   "line_regions": 21,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "santa-claus": {
+   "sand_game": true,
+   "line_regions": 24,
+   "play": [
+    "/games/sand-painting/?pic=santa-claus",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "snowman": {
+   "sand_game": true,
+   "line_regions": 17,
+   "play": [
+    "/games/sand-painting/?pic=snowman",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "big-house": {
+   "sand_game": false,
+   "line_regions": 15,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "birthday-cake": {
+   "sand_game": false,
+   "line_regions": 18,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "blue-christmas-tree": {
+   "sand_game": false,
+   "line_regions": 18,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "burger-and-snacks": {
+   "sand_game": false,
+   "line_regions": 21,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "candy-canes": {
+   "sand_game": false,
+   "line_regions": 27,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "castle-and-unicorn": {
+   "sand_game": false,
+   "line_regions": 16,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "cat-and-hippo-doctors": {
+   "sand_game": false,
+   "line_regions": 17,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "cat-and-rabbit": {
+   "sand_game": false,
+   "line_regions": 21,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "caterpillar": {
+   "sand_game": false,
+   "line_regions": 20,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "christmas-icons": {
+   "sand_game": false,
+   "line_regions": 15,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "christmas-stockings": {
+   "sand_game": true,
+   "line_regions": 25,
+   "play": [
+    "/games/sand-painting/?pic=christmas-stockings",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "christmas-tree-star": {
+   "sand_game": false,
+   "line_regions": 21,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "cotton-candy": {
+   "sand_game": false,
+   "line_regions": 16,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "crab": {
+   "sand_game": false,
+   "line_regions": 20,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "dinosaur-laundry": {
+   "sand_game": true,
+   "line_regions": 22,
+   "play": [
+    "/games/sand-painting/?pic=dinosaur-laundry",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "fast-food": {
+   "sand_game": true,
+   "line_regions": 14,
+   "play": [
+    "/games/sand-painting/?pic=fast-food",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "flower-pot": {
+   "sand_game": true,
+   "line_regions": 48,
+   "play": [
+    "/games/sand-painting/?pic=flower-pot",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "fruit-basket": {
+   "sand_game": true,
+   "line_regions": 32,
+   "play": [
+    "/games/sand-painting/?pic=fruit-basket",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "gingerbread-baker": {
+   "sand_game": false,
+   "line_regions": 19,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "gingerbread-house": {
+   "sand_game": false,
+   "line_regions": 9,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "happy-christmas-tree": {
+   "sand_game": false,
+   "line_regions": 20,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "mushroom-house": {
+   "sand_game": false,
+   "line_regions": 10,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "rainbow-cup": {
+   "sand_game": true,
+   "line_regions": 15,
+   "play": [
+    "/games/sand-painting/?pic=rainbow-cup",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "rainbow-notebook": {
+   "sand_game": true,
+   "line_regions": 14,
+   "play": [
+    "/games/sand-painting/?pic=rainbow-notebook",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "ride-on-car": {
+   "sand_game": false,
+   "line_regions": 13,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "santa-waving": {
+   "sand_game": false,
+   "line_regions": 24,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "santa-with-gift-bag": {
+   "sand_game": false,
+   "line_regions": 27,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "sea-animals": {
+   "sand_game": false,
+   "line_regions": 18,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "snowman-red-hat": {
+   "sand_game": false,
+   "line_regions": 11,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "snowy-house-and-snowman": {
+   "sand_game": false,
+   "line_regions": 15,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "strawberry-cake": {
+   "sand_game": false,
+   "line_regions": 34,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "submarine-and-whale": {
+   "sand_game": false,
+   "line_regions": 17,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "turtle-and-snail": {
+   "sand_game": true,
+   "line_regions": 20,
+   "play": [
+    "/games/sand-painting/?pic=turtle-and-snail",
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "unicorn-birthday": {
+   "sand_game": false,
+   "line_regions": 27,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  },
+  "yellow-bus": {
+   "sand_game": false,
+   "line_regions": 25,
+   "play": [
+    "/games/dress-up/",
+    "/games/peel-and-reveal/",
+    "/games/puzzle/"
+   ]
+  }
+ }
+}

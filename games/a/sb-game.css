@@ -58,8 +58,10 @@ background-size:90px 110px,130px 90px,70px 140px;background-position:0 0,40px 60
 
 /* effects layer */
 .fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
-.fx b{position:absolute;width:12px;height:12px;border-radius:3px;will-change:transform}
-.fx s{position:absolute;text-decoration:none;font-size:26px;will-change:transform}
+.fx b{position:absolute;width:9px;height:15px;border-radius:2px;will-change:transform}
+.fx s{position:absolute;text-decoration:none;width:calc(24px*var(--r,1));height:calc(24px*var(--r,1));font-size:0;will-change:transform;background:linear-gradient(135deg,#FFF2A8,#FFC21A 60%,#F29B00);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}
+.fx s.hr{background:linear-gradient(135deg,#FFB3CE,#F0467F);clip-path:path('M12 22C-5 9 3 -3 12 6C21 -3 29 9 12 22Z')}
+.fx i{position:absolute;border-radius:50%;will-change:transform;box-shadow:inset -1px -1px 0 #0002}
 
 /* adult section */
 .adult{max-width:760px;margin:0 auto;padding:36px 20px 60px}
@@ -324,7 +326,7 @@ body:not(.sel) .needsel{display:none!important}
 @media (max-width:400px){
  .dock .later{flex-wrap:wrap!important;gap:6px!important}
  .dock .later>.pics{flex:1 1 100%;order:9}
- .dock .later>.kb{flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px;padding:0!important;font-size:1.4rem}
+ .dock .later>.kb{flex:0 0 64px!important;width:64px!important;min-width:64px!important;max-width:64px;min-height:64px;padding:0!important;font-size:1.4rem}
  .dock .later .wl{display:none}
  .dock{padding-left:6px;padding-right:6px}
 }
@@ -334,7 +336,7 @@ body:not(.sel) .needsel{display:none!important}
 @media (max-height:500px) and (orientation:landscape){
  .dock .later{flex-wrap:wrap!important;gap:6px!important;justify-content:flex-start!important}
  .dock .later>.pics{flex:1 1 100%;order:9}
- .dock .later>.kb{flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px;padding:0!important;font-size:1.4rem}
+ .dock .later>.kb{flex:0 0 64px!important;width:64px!important;min-width:64px!important;max-width:64px;min-height:64px;padding:0!important;font-size:1.4rem}
  .dock .later .wl{display:none}
 }
 /* tablets: the colour row never wraps into a second line when more colours appear (no jump on first pour) */
@@ -400,7 +402,7 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 .ordercard{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:4px 12px;box-shadow:0 0 0 3px #FFD6E7,0 4px 0 #0002}
 .ordercake svg{width:120px;height:auto;display:block}
 .cakeboard{width:min(92vw,420px)}.cakeboard svg{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
-.cakehint{width:100%;height:auto;display:block;opacity:.7}#dock.cake{gap:6px}#dock.cake .kb{box-sizing:border-box;padding:0 4px;min-width:56px;width:56px}#dock.cake .kb svg{width:36px;height:36px}#dock.cake .kb.shape{width:auto;min-width:64px}
+.cakehint{width:100%;height:auto;display:block;opacity:.7}#dock.cake{gap:6px}#dock.cake .kb{box-sizing:border-box;padding:0 4px;min-width:64px;width:64px}#dock.cake .kb svg{width:36px;height:36px}#dock.cake .kb.shape{width:auto;min-width:64px}
 .kb.shape{padding:0 6px}.kb svg.mini{width:64px;height:auto}
 .kb.on{box-shadow:0 0 0 4px #7c4dff,0 5px 0 #0003}.kb.ok{background:#8de0a5}
 .cakeshelf{display:flex;gap:6px;min-height:0;flex-wrap:wrap;justify-content:center}.cakeshelf svg{width:52px;height:auto}

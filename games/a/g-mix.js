@@ -19,7 +19,7 @@
     TIERS[tier].a.forEach(function (k) { pa.appendChild(SB.swatch(k, function (kk, el) { A = kk; SB.select(pa, el); setCup('ca', kk); })); });
     TIERS[tier].b.forEach(function (k) { pb.appendChild(SB.swatch(k, function (kk, el) { B = kk; SB.select(pb, el); setCup('cb', kk); })); }); }
   buildCups();
-  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'min-width:56px;min-height:56px'; modeBtn.setAttribute('aria-label', SB.t('mixMode'));
+  var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'min-width:64px;min-height:64px'; modeBtn.setAttribute('aria-label', SB.t('mixMode'));
   function paintMode() { modeBtn.textContent = ['●', '●●', '●●●'][tier]; }
   modeBtn.onclick = function () { tier = (tier + 1) % 3; SB.lvSet('mix', tier); GOALS = TIERS[tier].g; SB.sfx.tap(); paintMode(); buildCups(); reset(); };
   dock.appendChild(modeBtn); paintMode();
