@@ -107,7 +107,7 @@ Good Christmas crafts for toddlers aged 2–3 are short and need few steps: a Ch
 
 ## Free color games for kids (no ads, no cookies, no personal data)
 
-14 free HTML5 browser games for children aged 2-6, made by Sandbow from real sand paintings. Phones, tablets and computers; no ads, no sign-up, no download, no cookies, no personal data (anonymous page counts only). Each game can be embedded (iframe / oEmbed) by teachers.
+14 free HTML5 browser games for children aged 2-6, made by Sandbow from real sand paintings. Phones, tablets and computers; no ads, no sign-up, no download, no cookies, no personal data (anonymous page and game-event counts only). Each game can be embedded (iframe / oEmbed) by teachers.
 
 - [Sand painting](https://sandbowkids.com/games/sand-painting/): Make a sand painting online: pick a picture, tap a shape and pour colored sand. Free for kids 2–6, no ads, no download. Practices: naming 12 colors; tapping inside a shape (early fine-motor control); choosing colors and finishing a picture. One round: about 3–8 minutes. Embed: https://sandbowkids.com/games/embed/sand-painting/
 - [Sand cutting](https://sandbowkids.com/games/sand-cutting/): Cut a block of colorful sand with one swipe and hear each color's name. A calm, satisfying sand game for kids 2–6. No ads. Practices: color names, one slice at a time; a big top-to-bottom swipe (arm and hand control); calm focus, cause and effect. One round: about 2–5 minutes. Embed: https://sandbowkids.com/games/embed/sand-cutting/
