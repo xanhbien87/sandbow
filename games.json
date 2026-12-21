@@ -1,5 +1,5 @@
 {
- "version": "d8c2d49fcd",
+ "version": "b313198189",
  "built": "2026-12-21",
  "hub": {
   "en": "/games/",
@@ -425,6 +425,36 @@
     "fr": {
      "url": "/fr/jeux/chiffres-de-sable/",
      "name": "Chiffres de sable",
+     "indexable": true
+    }
+   }
+  },
+  "letters": {
+   "emoji": "🔤",
+   "pages": {
+    "en": {
+     "url": "/games/sand-letters/",
+     "name": "Sand letters",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/letras-de-arena/",
+     "name": "Letras de arena",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/letras-de-areia/",
+     "name": "Letras de areia",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/sandbuchstaben/",
+     "name": "Sandbuchstaben",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/lettres-de-sable/",
+     "name": "Lettres de sable",
      "indexable": true
     }
    }

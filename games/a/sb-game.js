@@ -190,7 +190,7 @@
   /* round 4 (Fable 19/12): games with 5-20 s rounds no longer stop on a dialog after every round. In-play celebration
      (sound, confetti, mascot line) then the next round starts by itself; the full win card (stickers, other games)
      comes every Nth win. */
-  var WIN_EVERY = { 'sand-sort': 2, 'cake-shop': 2, 'sand-numbers': 2, 'birthday-party': 2, 'bubble-pop': 3, 'sand-cutting': 3, 'color-match': 2, 'peel-and-reveal': 2 }, wins = 0;
+  var WIN_EVERY = { 'sand-sort': 2, 'cake-shop': 2, 'sand-letters': 2, 'sand-numbers': 2, 'birthday-party': 2, 'bubble-pop': 3, 'sand-cutting': 3, 'color-match': 2, 'peel-and-reveal': 2 }, wins = 0;
   SB.win = function (o) {
     o = o || {}; var g = (location.pathname.match(/\/games\/([a-z-]+)\//) || [])[1], every = WIN_EVERY[g];
     if (every && o.next && (++wins % every) !== 0) {

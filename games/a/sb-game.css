@@ -423,3 +423,6 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 /* r18 */
 .gt .ib{flex:none}
 @media (max-width:430px){.gt .lg{display:none}.gt{gap:4px;padding-left:6px;padding-right:6px}}   /* 6 x 56px buttons cannot fit a 320-390px bar: the logo link (a second way home; the brand is in the footer) gives way, gaps tighten - every button stays 56px (08 20/12, after r16 level button + r18) */
+
+/* letters */
+@media (orientation:landscape) and (max-height:520px){.cakewrap{flex-direction:row;align-items:center;justify-content:center;gap:12px}.cakeboard{width:auto;flex:0 1 auto}.cakeboard svg{width:auto;height:min(calc(100vh - 150px),300px)}}
