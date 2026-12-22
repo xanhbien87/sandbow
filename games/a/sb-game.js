@@ -21,7 +21,9 @@
     SB_SEASON = cur; var rank = function (p) { return (' ' + SEAS[cur] + ' ').indexOf(' ' + p.k + ' ') >= 0 ? 0 : (' ' + SEAS.year + ' ').indexOf(' ' + p.k + ' ') >= 0 ? 1 : p.xmas && inSeason ? 0 : 2; };
     if (C.pics && !/[?&]pic=/.test(location.search)) C.pics = C.pics.map(function (p, i) { return { p: p, i: i, r: rank(p) }; }).sort(function (x, y) { return x.r - y.r || x.i - y.i; }).map(function (x) { return x.p; });
     var q = /[?&]pic=([a-z0-9-]+)/.exec(location.search); if (q && C.pics) C.pics.some(function (p, i) { if (p.k !== q[1]) return false; C.pics.unshift(C.pics.splice(i, 1)[0]); return true; }); })();
-  var SB = window.SB = { cfg: C, t: function (k, v) { var s = T[k] || k; for (var x in (v || {})) s = s.split('{' + x + '}').join(v[x]); return cap(s); } };
+  var SB = window.SB = { cfg: C, t: function (k, v) { var s = T[k] || k; for (var x in (v || {})) s = s.split('{' + x + '}').join(v[x]); s = cap(s); if (T[k] && TASK.test(k)) SB.task = s; return s; } };
+  /* the last line that told the child what to do: the idle hint says it again */
+  var TASK = /^(sand|slice|dress|sparkle|mix|peel|memory|puzzle|piano|song|sort|lan|gdn|cake|party)Hint|^(popTarget|whereIs|cutThe|makeColor|cakeOrder|partyOrder|numTrace|numCount|letTrace|letFind)/;
   function cap(s) { return s.replace(/^([¡¿«"\s]*)(\p{L})/u, function (m, a, b) { return a + b.toUpperCase(); }); }
   SB.cap = cap;
   SB.color = function (k) { return (C.colors || {})[k] || { name: k, inline: k, hex: '#999', rgb: [153, 153, 153] }; };
@@ -190,9 +192,11 @@
   /* round 4 (Fable 19/12): games with 5-20 s rounds no longer stop on a dialog after every round. In-play celebration
      (sound, confetti, mascot line) then the next round starts by itself; the full win card (stickers, other games)
      comes every Nth win. */
-  var WIN_EVERY = { 'sand-sort': 2, 'cake-shop': 2, 'sand-letters': 2, 'sand-numbers': 2, 'birthday-party': 2, 'bubble-pop': 3, 'sand-cutting': 3, 'color-match': 2, 'peel-and-reveal': 2 }, wins = 0;
+  var WIN_EVERY = { sort: 2, cake: 2, letters: 2, numbers: 2, party: 2, bubbles: 3, slice: 3, match: 2, peel: 2 }, wins = 0;
+  /* the game's own id, the same in every language and on every portal (the page address is not: /es/juegos/..., itch) */
+  SB.gid = String(C.game || '').split('-').pop();
   SB.win = function (o) {
-    o = o || {}; var g = (location.pathname.match(/\/games\/([a-z-]+)\//) || [])[1], every = WIN_EVERY[g];
+    o = o || {}; var every = WIN_EVERY[SB.gid];
     if (every && o.next && (++wins % every) !== 0) {
       SB.track('win_mini', 3); SB.sfx.win(); SB.confetti(innerWidth * 0.5, innerHeight * 0.45, 40); SB.music.duck(1800);
       SB.say(o.msg || SB.t('great')); var st = document.getElementById('stage'); if (st && st.animate) st.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 600 });
@@ -337,30 +341,29 @@
   });
 
   /* Guidance hand (round 2, bible §FTUE): show, don't tell. A child who has not touched yet sees the hand do the move once
-     (1.2 s after load). Idle ladder after the last touch: 5 s the target wiggles, 10 s the hand shows the move, 15 s the
-     hand + the spoken hint; then the ladder starts again, 3 rounds at most until the child touches. Never over the win card.
+     (1.2 s after load). Idle ladder after the last touch (r28): 4 s the target wiggles, 7 s the hand shows the move and the voice
+     says what to do, 14 s the same once more; then again, 3 rounds at most until the child touches. Never over the win card.
+     Why 7 s and why hand + voice: Sesame Workshop (2012) prompts games after 6-8 s; Hiniker et al. (2015, 34 children aged 2-5)
+     found that a moving or changing object alone teaches almost nothing, a demonstrating hand and a spoken line do.
      Each game may set SB.hintTarget = function () { return {el, kind: 'tap'|'drag'|'rub'|'swipe', to: [x, y]} };
      otherwise a per-game default below is used. */
   var HINT = {
-    'sand-painting': function () { return { el: q('#stage canvas'), kind: 'tap' }; },
-    'sand-cutting': function () { return { el: q('#stage canvas.board') || q('#stage canvas'), kind: 'swipe' }; },
-    'peel-and-reveal': function () { return { el: q('#stage .board'), kind: 'rub' }; },
+    'sand': function () { return { el: q('#stage canvas'), kind: 'tap' }; },
+    'slice': function () { return { el: q('#stage canvas.board') || q('#stage canvas'), kind: 'swipe' }; },
+    'peel': function () { return { el: q('#stage .board'), kind: 'rub' }; },
     'puzzle': function () { var p = q('#stage .pz:not([data-ok])'), b = q('#stage .board'); if (!p || !b || p.dataset.gx == null) return p && { el: p, kind: 'tap' };
       var r = b.getBoundingClientRect(); return { el: p, kind: 'drag', to: [r.left + +p.dataset.gx + p.offsetWidth / 2, r.top + +p.dataset.gy + p.offsetHeight / 2] }; },
-    'memory-match': function () { return { el: q('#stage .mc:not(.on):not(.done)'), kind: 'tap' }; },
-    'color-match': function () { var t = (q('#bubble') || {}).textContent || ''; return { el: [].filter.call(document.querySelectorAll('#stage button'), function (b) { var l = b.getAttribute('aria-label'); return l && t.toLowerCase().indexOf(l.toLowerCase()) >= 0; })[0], kind: 'tap' }; },
-    'color-mixing': function () { return { el: q('#dock button:not(.on)') || q('#dock button'), kind: 'tap' }; },
-    'bubble-pop': function () { var t = ((q('#tg') || {}).textContent || '').trim().toLowerCase(); return { el: [].filter.call(document.querySelectorAll('#stage button'), function (b) { var r = b.getBoundingClientRect(); var dk = (q('#dock') || document.body).getBoundingClientRect(); return (b.getAttribute('aria-label') || '').toLowerCase() === t && r.top > 120 && r.bottom < dk.top - 30; })[0], kind: 'tap' }; },
-    'rainbow-piano': function () { var bs = document.querySelectorAll('#stage button'); return { el: [].filter.call(bs, function (b) { return b.style.outline.indexOf('solid') >= 0; })[0] || bs[2], kind: 'tap' }; },
-    'dress-up': function () { return { el: q('#dock .pics:not(#pics) button') || q('#dock button'), kind: 'tap' }; }
+    'memory': function () { return { el: q('#stage .mc:not(.on):not(.done)'), kind: 'tap' }; },
+    'piano': function () { var bs = document.querySelectorAll('#stage button'); return { el: [].filter.call(bs, function (b) { return b.style.outline.indexOf('solid') >= 0; })[0] || bs[2], kind: 'tap' }; },
+    'dressup': function () { return { el: q('#dock .pics:not(#pics) button') || q('#dock button'), kind: 'tap' }; }
   };
   function q(s) { return document.querySelector(s); }
-  function hintTarget() { var g = (location.pathname.match(/\/games\/([a-z-]+)\//) || [])[1], f = SB.hintTarget || HINT[g]; try { var t = f && f(); return t && t.el && t.el.getClientRects().length ? t : null; } catch (e) { return null; } }
+  function hintTarget() { var f = SB.hintTarget || HINT[SB.gid]; try { var t = f && f(); return t && t.el && t.el.getClientRects().length ? t : null; } catch (e) { return null; } }
   var hand = null, handAnim = null;
   function stopHand() { if (handAnim) { try { handAnim.cancel(); } catch (e) {} handAnim = null; } if (hand) hand.style.opacity = '0'; }
   SB.showHand = function (t) {
     t = t || hintTarget(); if (!t) return false;
-    if (!hand) { hand = document.createElement('div'); hand.setAttribute('aria-hidden', 'true'); hand.className = 'sb-hand'; hand.textContent = '👆'; document.body.appendChild(hand); }
+    if (!hand) { hand = document.createElement('div'); hand.setAttribute('aria-hidden', 'true'); hand.className = 'sb-hand'; hand.innerHTML = '<svg viewBox="0 0 64 72" width="64" height="72"><path d="M20 6c5 0 8 3 8 8v17c1-3 4-5 7-4 3 0 5 2 5 5 2-2 5-2 7 0 2 1 3 3 3 5 3-1 7 1 7 6v8c0 12-7 19-19 19h-4c-7 0-11-3-15-9L8 45c-2-4-1-7 2-9 2-1 5 0 6 2V14c0-5 1-8 4-8Z" fill="#fff" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round"/><path d="M28 31v11M40 32v11M50 37v8" stroke="#4B2E83" stroke-width="3" stroke-linecap="round"/></svg>';   /* own art: the system emoji looks different on every phone */ document.body.appendChild(hand); }
     var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = Math.min(r.width, 260) * 0.35, h = Math.min(r.height, 260) * 0.35, k, P = function (x, y, s) { return { transform: 'translate(' + (x - 20) + 'px,' + (y - 6) + 'px) scale(' + (s || 1) + ')' }; };
     if (t.kind === 'drag' && t.to) k = [P(cx, cy), P(cx, cy, 0.85), P(t.to[0], t.to[1], 0.85), P(t.to[0], t.to[1])];
     else if (t.kind === 'rub') k = [P(cx - w, cy - h / 2), P(cx + w, cy - h / 3), P(cx - w, cy), P(cx + w, cy + h / 3), P(cx - w, cy + h / 2)];
@@ -375,12 +378,14 @@
     var last = Date.now(), step = 0, rounds = 0, touched = false;
     document.addEventListener('pointerdown', function () { last = Date.now(); step = 0; rounds = 0; touched = true; stopHand(); }, { capture: true });
     (function demo(k) { setTimeout(function () { if (touched || document.hidden) return; if (!SB.showHand() && k < 4) demo(k + 1); }, 1200); })(0);   /* first-time demo (retries while the target is not on screen yet, e.g. rising bubbles) */
+    /* the line to say is the task itself (SB.task, kept by SB.t), not whatever the bubble said last ("Red") */
+    function prompt() { var h = SB.showHand(), b = document.getElementById('bubble'), l = SB.task || (h && b && b.textContent); if (l) SB.say(l); }
     setInterval(function () {
-      var w = document.getElementById('win'), b = document.getElementById('bubble'), idle = Date.now() - last;
+      var w = document.getElementById('win'), idle = Date.now() - last;
       if (document.hidden || rounds >= 3 || (w && w.classList.contains('on'))) return;
-      if (step === 0 && idle >= 5000) { step = 1; SB.wiggle(); }
-      else if (step === 1 && idle >= 10000) { step = 2; SB.showHand(); }
-      else if (step === 2 && idle >= 15000) { step = 0; rounds++; last = Date.now(); SB.showHand(); if (b && b.textContent) { SB.bubble(b.textContent); if (SB.say) SB.say(b.textContent); } }
+      if (step === 0 && idle >= 4000) { step = 1; SB.wiggle(); }
+      else if (step === 1 && idle >= 7000) { step = 2; prompt(); }
+      else if (step === 2 && idle >= 14000) { step = 0; rounds++; last = Date.now(); prompt(); }
     }, 500);
   });
   /* portals: no-op adapter by default; a portal build swaps in window.SBPortal with its SDK calls */
@@ -388,6 +393,9 @@
   document.addEventListener('DOMContentLoaded', function () { try { SB.portal.ready(); } catch (e) {} });
 
   /* ---------------- helpers for games ---------------- */
+  /* drawn arrows: the text arrows were hair-thin and different on every phone */
+  SB.UNDO = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9 9 19l10 10"/><path d="M10 19h17a11 11 0 0 1 0 22h-8"/></svg>';
+  SB.REDO = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 8v11H26"/><path d="M36 18a15 15 0 1 0 3 9"/></svg>';
   /* colour-blind help: every colour also has its own shape (Game Accessibility Guidelines; never colour alone) */
   SB.SYM = { red: '♥', orange: '◆', yellow: '★', green: '▲', lightblue: '≈', blue: '●', purple: '♣', pink: '✿', brown: '■', black: '✚', white: '○', grey: '▼' };
   SB.swatch = function (k, onPick, size) {
@@ -411,7 +419,8 @@
   };
   SB.select = function (host, el) { [].forEach.call(host.children, function (x) { x.setAttribute('aria-pressed', x === el); });
     if (host._page && el && !el.classList.contains('pg')) { var idx = [].filter.call(host.children, function (k) { return !k.classList.contains('pg'); }).indexOf(el); if (idx >= 0) host._page(Math.floor(idx / PAGE)); } };
-  SB.load = function (src) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = src; }); };
+  /* a picture that fails on a weak connection is tried again (0.4, 1.2, 3 s): without it the game stood still with an empty board */
+  SB.load = function (src) { return new Promise(function (res, rej) { var n = 0; (function go() { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function (e) { if (n > 2) return rej(e); setTimeout(go, [400, 1200, 3000][n++]); }; im.src = src; })(); }); };
   SB.fit = function (cv, maxW, maxH) { var r = Math.min(maxW / cv.width, maxH / cv.height, 1.6); cv.style.width = Math.floor(cv.width * r) + 'px'; cv.style.height = Math.floor(cv.height * r) + 'px'; };
   SB.pt = function (cv, e) { var r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) * cv.width / r.width), Math.floor((e.clientY - r.top) * cv.height / r.height)]; };
 })();
@@ -419,7 +428,7 @@
 (function () { function init() {
   var b = document.getElementById('bubble'), st = document.getElementById('stage'); if (!b || !st || !window.ResizeObserver) return;
   function place() { var p = b.offsetParent; if (!p) return; var sr = st.getBoundingClientRect(), pr = p.getBoundingClientRect();
-    b.style.setProperty('max-width', Math.max(160, sr.width - 16) + 'px', 'important');
+    b.style.setProperty('max-width', getComputedStyle(b).getPropertyValue('--bw').trim() || Math.max(160, sr.width - 16) + 'px', 'important');   /* a layout may fix the width itself with --bw */
     var cssLeft = parseFloat(getComputedStyle(b).left) || 0, dx = Math.round(sr.left - pr.left + sr.width / 2 - cssLeft);
     b.style.setProperty('--bx', dx + 'px'); }
   new ResizeObserver(place).observe(st); addEventListener('resize', place); place(); }

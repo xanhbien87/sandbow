@@ -28,5 +28,7 @@
   var t = 0, last = performance.now(), acc = 0; (function loop(now) { now = now || performance.now(); var f = Math.min(3, (now - last) / 16.667); last = now; t += f; acc += f;
     live.forEach(function (o) { o.y -= o.v * 2 * f; o.el.style.transform = 'translate(' + (Math.sin((t + o.w * 40) / 30) * 12) + 'px,' + (o.y - field.clientHeight) + 'px)'; if (o.y < -130) { o.dead = true; o.el.remove(); } });
     live = live.filter(function (o) { return !o.dead; }); if (acc >= 45) { acc -= 45; if (live.length < 9) spawn(); } requestAnimationFrame(loop); })();
+  /* the hand points at a bubble of the called colour that is well inside the field (by colour, not by its word) */
+  SB.hintTarget = function () { var o = live.filter(function (o) { return o.k === target && !o.dead && o.y > 60 && o.y < field.clientHeight - 130; })[0]; return o && { el: o.el, kind: 'tap' }; };
   pickTarget(); for (var i = 0; i < 4; i++) setTimeout(spawn, i * 300);
 })();

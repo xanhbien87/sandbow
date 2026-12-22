@@ -90,7 +90,7 @@
     board.innerHTML = out + '</svg>'; var svg = board.querySelector('svg'); svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     dock.innerHTML = '';
     PAL.forEach(function (c) { var b = SB.swatch(c, function () { col = c; SB.sfx.tap(); render(); }, 64); if (c === col) b.classList.add('on'); dock.appendChild(b); });
-    var r = document.createElement('button'); r.type = 'button'; r.className = 'kb'; r.id = 'undo'; r.textContent = '↺'; r.setAttribute('aria-label', SB.t('letRedo')); r.onclick = function () { redo++; if (phase === 'trace') startPart(); else { ord = []; render(); } SB.sfx.tap(); }; dock.appendChild(r);
+    var r = document.createElement('button'); r.type = 'button'; r.className = 'kb'; r.id = 'undo'; r.innerHTML = SB.REDO; r.setAttribute('aria-label', SB.t('letRedo')); r.onclick = function () { redo++; if (phase === 'trace') startPart(); else { ord = []; render(); } SB.sfx.tap(); }; dock.appendChild(r);
     if (phase === 'trace') { lastMove = Date.now(); clearInterval(hintTimer); hintTimer = setInterval(hint, 1500); prog(); } else clearInterval(hintTimer);
   }
   function pt(e) { var s = board.querySelector('svg'), r = s.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 300, (e.clientY - r.top) / r.height * 240]; }

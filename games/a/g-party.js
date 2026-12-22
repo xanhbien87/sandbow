@@ -88,7 +88,7 @@
   function btn(html, label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls || 'kb'; b.innerHTML = html; b.setAttribute('aria-label', label); b.onclick = fn; return b; }
   function pop() { var f = board.querySelector('.fresh'); if (f && f.animate) { f.style.transformBox = 'fill-box'; f.style.transformOrigin = '50% 100%'; f.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); } }
   function render(fresh) {
-    dock.innerHTML = ''; var undo = btn('↶', SB.t('undo'), back); undo.id = 'undo';
+    dock.innerHTML = ''; var undo = btn(SB.UNDO, SB.t('undo'), back); undo.id = 'undo';
     board.innerHTML = room({ label: SB.t('party_room') }); var el = board.querySelector('svg'); el.onpointerdown = place; if (fresh) pop();
     PAL.forEach(function (c) {
       var b = SB.swatch(c, function () { sel = c; SB.sfx.tap(); if (step === 3) { party.frost = c; SB.sfx.pour && SB.sfx.pour(); } render(step === 3); }, 64);

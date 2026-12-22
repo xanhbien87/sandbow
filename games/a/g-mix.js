@@ -16,8 +16,8 @@
   function buildCups() { var pa = document.getElementById('pa'), pb = document.getElementById('pb'); pa.innerHTML = ''; pb.innerHTML = ''; A = null; B = null;
     ['ca', 'cb'].forEach(function (id) { var c = document.getElementById(id); c.style.backgroundImage = ''; c.style.backgroundColor = '#fff'; c.textContent = ''; });
     var r = document.getElementById('res'); r.style.background = '#fff'; r.textContent = '❔';
-    TIERS[tier].a.forEach(function (k) { pa.appendChild(SB.swatch(k, function (kk, el) { A = kk; SB.select(pa, el); setCup('ca', kk); })); });
-    TIERS[tier].b.forEach(function (k) { pb.appendChild(SB.swatch(k, function (kk, el) { B = kk; SB.select(pb, el); setCup('cb', kk); })); }); }
+    TIERS[tier].a.forEach(function (k) { var b = SB.swatch(k, function (kk, el) { A = kk; SB.select(pa, el); setCup('ca', kk); }); b._k = k; pa.appendChild(b); });
+    TIERS[tier].b.forEach(function (k) { var b = SB.swatch(k, function (kk, el) { B = kk; SB.select(pb, el); setCup('cb', kk); }); b._k = k; pb.appendChild(b); }); }
   buildCups();
   var modeBtn = document.createElement('button'); modeBtn.type = 'button'; modeBtn.className = 'kb'; modeBtn.style.cssText = 'min-width:64px;min-height:64px'; modeBtn.setAttribute('aria-label', SB.t('mixMode'));
   function paintMode() { modeBtn.textContent = ['●', '●●', '●●●'][tier]; }
@@ -46,5 +46,9 @@
   /* until the first pick, the cups gently wiggle so a non-reader knows where to tap */
   [].forEach.call(dock.querySelectorAll('.sw'), function (b, i) { b.style.animation = 'wob 1.4s ' + (i * 0.15) + 's ease-in-out infinite'; });
   dock.addEventListener('click', function () { [].forEach.call(dock.querySelectorAll('.sw'), function (b) { b.style.animation = ''; }); }, { once: true });
+  /* the hand shows the cup that is still missing for the asked colour: first the left one, then the right one */
+  function pairFor(g) { var T = TIERS[tier], r = null; T.a.forEach(function (a) { T.b.forEach(function (b) { if (!r && MIX[[a, b].sort().join('+')] === g) r = [a, b]; }); }); return r; }
+  SB.hintTarget = function () { var p = goal && !found[goal] && pairFor(goal); if (!p) return null; var left = A !== p[0], id = left ? 'pa' : 'pb', k = left ? p[0] : p[1];
+    return { el: [].filter.call(document.getElementById(id).children, function (b) { return b._k === k; })[0], kind: 'tap' }; };
   SB.say(SB.t('mixHint')); nextGoal();
 })();

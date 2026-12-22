@@ -74,7 +74,7 @@
   function newCake() { cake = { shape: '', frost: 'pink', tops: [] }; step = 1; fails = 0; order = newOrder(); modeBtn.textContent = ['🍰', '📋', '🔢'][tier]; modeBtn.setAttribute('aria-label', SB.t('cakeMode')); drawCard(); render(); SB.say(SB.t(order ? 'cakeOrder' : 'cakeHint1')); }
   function btn(html, label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls || 'kb'; b.innerHTML = html; b.setAttribute('aria-label', label); b.onclick = fn; return b; }
   function render() {
-    dock.innerHTML = ''; var undo = btn('↶', SB.t('undo'), back); undo.id = 'undo';
+    dock.innerHTML = ''; var undo = btn(SB.UNDO, SB.t('undo'), back); undo.id = 'undo';
     board.innerHTML = cake.shape ? svg(cake, { label: 'Cake' }) : '<svg viewBox="0 0 300 240" class="cakehint" aria-hidden="true"><ellipse cx="150" cy="150" rx="128" ry="16" fill="#fff" stroke="#0002" stroke-width="3"/><ellipse cx="150" cy="146" rx="112" ry="10" fill="#f3ecff"/></svg>';
     var svgEl = board.querySelector('svg'); if (svgEl) svgEl.onclick = place;
     if (step === 1) SHAPES.forEach(function (s) { dock.appendChild(btn(svg({ shape: s, frost: 'pink', tops: [] }, { plate: false, cls: 'mini' }), SB.t('cake_' + s), function () { cake.shape = s; step = 2; SB.sfx.pop(); render(); SB.say(SB.t('cakeHint2')); }, 'kb shape')); });
@@ -135,6 +135,13 @@
     shelf.innerHTML = arr.slice(-6).map(function (c) { return svg(c, { cls: 'mini2', plate: false }); }).join('');
     if (arr.length) { var b = document.createElement('button'); b.type = 'button'; b.className = 'kb trash'; b.textContent = '🗑'; b.setAttribute('aria-label', SB.t('cakeClear')); b.onclick = clearShelf; shelf.appendChild(b); }
   }
+  /* the hand: step 1 and 2 the wanted (or first) button, step 3 the cake until it has what it needs, then the green check */
+  SB.hintTarget = function () {
+    if (step === 1) return { el: dock.children[order ? SHAPES.indexOf(order.shape) : 0], kind: 'tap' };
+    if (step === 2) return { el: dock.children[order ? FROSTS.indexOf(order.frost) : 0], kind: 'tap' };
+    if (order ? matches() : cake.tops.length >= 2) return { el: dock.querySelector('.kb.ok'), kind: 'tap' };
+    if (order) { var need = counts(order.tops), have = counts(cake.tops), k = TOPS.filter(function (t) { return (have[t] || 0) < (need[t] || 0); })[0]; if (k && k !== sel) return { el: dock.children[TOPS.indexOf(k)], kind: 'tap' }; }
+    return { el: board.querySelector('svg'), kind: 'tap' }; };
   showShelf(kept);
   newCake();
 })();

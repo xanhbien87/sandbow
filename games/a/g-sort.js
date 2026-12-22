@@ -8,7 +8,7 @@
   var TIERS = [{ colors: 2, cap: 3, extra: 1 }, { colors: 3, cap: 3, extra: 1 }, { colors: 4, cap: 4, extra: 1 }];
   var tier = SB.lvGet('sort', 0), round = 0, ROUNDS = 3, miss = 0, tubes = [], hist = [], sel = -1, cap = 3, busy = false, hintT = 0;
   var host = document.createElement('div'); host.className = 'tubes'; host.setAttribute('role', 'group'); stage.appendChild(host);
-  dock.innerHTML = '<button class="kb" id="undo" aria-label="' + SB.t('undo') + '">↶</button><div class="meter"><i id="m"></i></div>';
+  dock.innerHTML = '<button class="kb" id="undo" aria-label="' + SB.t('undo') + '">' + SB.UNDO + '</button><div class="meter"><i id="m"></i></div>';
   var undoBtn = document.getElementById('undo');
 
   /* ---- solver (DFS, small boards) ---- */
@@ -103,6 +103,9 @@
     }, 1100);
   }
   function start() { tubes = make(TIERS[tier]); hist = []; sel = -1; busy = false; draw(); SB.say(SB.t('sortHint')); }
+  /* the hand shows a move that really solves the board: first the tube to pick up, then the one to pour into */
+  SB.hintTarget = function () { if (busy || done(tubes)) return null; var p = solve(tubes), m = p && p[0]; if (!m) return { el: undoBtn, kind: 'tap' };
+    return { el: el(sel < 0 || sel === m[0] ? (sel < 0 ? m[0] : m[1]) : sel), kind: 'tap' }; };
   addEventListener('resize', function () { if (tubes.length) draw(); });
   start();
 })();
