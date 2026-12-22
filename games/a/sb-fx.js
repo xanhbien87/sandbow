@@ -57,3 +57,17 @@
     .observe(document.body, { childList: true, subtree: true, characterData: true }); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+/* r32: swap button between two games that belong together: the picture shows the OTHER part (own drawings) */
+(function () {
+  var P = window.SB && SB.pair, box = document.querySelector('.play'); if (!P || !box) return;
+  var K = '#3b2a4a', S = 'stroke="' + K + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',
+    tx = function (t) { return t.split('').map(function (c, i) { return '<text x="' + (13 + i * 19) + '" y="' + (41 + (i % 2 ? 6 : 0)) + '" text-anchor="middle" font-size="27" font-weight="800" font-family="Fredoka,ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif" paint-order="stroke" ' + S + ' fill="' + ['#FF7AB8', '#FFCB2E', '#6CC5F0'][i] + '">' + c + '</text>'; }).join(''); },
+    ball = function (x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" ' + S + '/><circle cx="' + (x - r * .35) + '" cy="' + (y - r * .35) + '" r="' + r * .26 + '" fill="#fff" opacity=".8"/>'; },
+    ART = { letters: tx('123'), numbers: tx('ABC'),
+      party: '<path d="M12 48h40v-14H12z" fill="#F2CF91" ' + S + '/><path d="M9 34q0-12 12-12h22q12 0 12 12-4 6-8 0-4 6-8 0-4 6-8 0-4 6-8 0-4 6-8 0-3 4-6 0z" fill="#FF7AB8" ' + S + '/><path d="M32 22v-9" ' + S + '/><circle cx="32" cy="10" r="3.5" fill="#FFCB2E" ' + S + '/><path d="M7 51h50" ' + S + '/>',
+      cake: '<path d="M22 34q4 12-2 22M43 32q-4 12 2 24" fill="none" ' + S + '/>' + ball(21, 21, 14, '#6CC5F0') + ball(43, 20, 13, '#FF7AB8'),
+      bubbles: ball(15, 33, 11, '#E84A3C') + ball(49, 33, 11, '#3A9BE8') + ball(32, 31, 14, '#FFCB2E') + '<path d="M26 56l6-7 6 7" fill="none" ' + S + '/>',
+      match: ball(22, 40, 14, '#4CB963') + ball(45, 24, 11, '#FF7AB8') + ball(22, 14, 7, '#6CC5F0') };
+  var a = document.createElement('a'); a.className = P.c; a.href = P.u; a.setAttribute('aria-label', P.n); a.title = P.n; a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' + (ART[SB.gid] || '') + '</svg>';
+  a.addEventListener('click', function () { SB.track('pick', 3); }); box.appendChild(a);
+})();

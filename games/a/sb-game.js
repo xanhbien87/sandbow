@@ -195,6 +195,9 @@
   var WIN_EVERY = { sort: 2, cake: 2, letters: 2, numbers: 2, party: 2, bubbles: 3, slice: 3, match: 2, peel: 2 }, wins = 0;
   /* the game's own id, the same in every language and on every portal (the page address is not: /es/juegos/..., itch) */
   SB.gid = String(C.game || '').split('-').pop();
+  /* r32: two games that belong together are one game with two parts: a picture button in the corner of the play area swaps them */
+  var PR = C.pair && !C.embed && !C.portal && !/[?&]class=/.test(location.search) ? C.pair : null;
+  if (PR) { PR.c = 'pairb'; SB.pair = PR; }   /* the button itself is drawn in sb-fx.js; its class name stays here so the build keeps its CSS */
   SB.win = function (o) {
     o = o || {}; var every = WIN_EVERY[SB.gid];
     if (every && o.next && (++wins % every) !== 0) {
@@ -223,7 +226,7 @@
       im.src = C.assets + (id.charAt(0) === 'g' ? 'tile-' + id.slice(2) + '.webp' : id.slice(2) + '-card.webp'); im.style.animationDelay = (0.6 + i * 0.25) + 's'; ns.appendChild(im); });
       if (ns.children.length) { var lb = document.createElement('b'); lb.textContent = SB.t('newSticker'); ns.insertBefore(lb, ns.firstChild); setTimeout(function () { SB.sfx.sparkle(); SB.haptic(15); }, 700); } }
     w.querySelector('.again').onclick = function () { SB.track('again', 3); SB.modal(w, false); try { SB.portal.start(); } catch (e) {} (o.again || function () {})(); };
-    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); SB.modal(w, false); try { SB.portal.start(); } catch (e) {} o.next(); };
+    var nx = w.querySelector('.next'); nx.style.display = o.next ? '' : 'none'; nx.onclick = function () { SB.track('next', 3); if (PR && PR.f) { SB.sfx.whoosh(); setTimeout(function () { location.href = PR.u; }, 180); return; } SB.modal(w, false); try { SB.portal.start(); } catch (e) {} o.next(); };
     var gl = w.querySelector('.gate'); gl.style.display = o.video ? '' : 'none'; SB.gateTo = o.video;
     var st = w.querySelector('.stars'); if (st) { st.innerHTML = ''; ['⭐', '🌟', '⭐'].forEach(function (c, i) { var e = document.createElement('i'); e.textContent = c; st.appendChild(e);
       setTimeout(function () { if (SB.sound && ac) tone(1318.5 * Math.pow(1.26, i), ac.currentTime, 0.25, 'sine', 0.1); }, 250 * i + 200); }); }

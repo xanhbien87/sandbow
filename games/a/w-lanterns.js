@@ -73,7 +73,7 @@ function pour(){
   if(f){ // kind aim: near a lantern the bowl drifts over its mouth and always stays above it
    if(P.y>f.jt-26||!(wheel||bars.length)){tx=lerp(P.x,f.x,.72);ty=Math.min(ty,f.jt-24)}}
   ty=clamp(ty,16,FL-12);P.bx=lerp(P.bx,tx,.28);P.by=lerp(P.by,ty,.28);
-  if(Math.abs(P.bx-tx)+Math.abs(P.by-ty)<14){P.on=Math.min(1,P.on+.12);var n=P.on*8;while(n>R()){drop(P.bx+(R()+R()-1)*3.6,P.by+3+R()*6,sel);n--}}
+  if(Math.abs(P.bx-tx)+Math.abs(P.by-ty)<14){P.on=Math.min(1,P.on+.12);var n=P.on*8*(f?clamp(f.need/2200,1,1.7):1);/* bigger lanterns (phones) get a wider stream, so three taps fill any of them */while(n>R()){drop(P.bx+(R()+R()-1)*3.6,P.by+3+R()*6,sel);n--}}
   if(P.held>0)P.held--;w.idle=0}
  else P.on=Math.max(0,P.on-.2)}
 function pick(b,quiet){sel=b.c;w.idle=0;w.poured=false;pluck(COL[b.c].note,.17);if(!quiet)say(COL[b.c].n)}
@@ -89,7 +89,7 @@ function down(x,y){var i,best=null;P.auto=null;P.goal=null;
  P.down=true;P.goal=null;P.held=26;P.x=x;P.y=y;if(P.by<0||P.on<=0){P.bx=x;P.by=y-30}}
 function move(x,y){if(P.drag&&Math.hypot(x-P.sx,y-P.sy)>12){P.drag=false;P.down=true}if(P.down||P.drag){P.x=x;P.y=y}}
 /* r31: one tap or a quick drag-and-drop is enough. The bowl stays over the lantern and pours a good third by itself; holding still pours as long as the finger stays */
-function aim(x){var f=nearest(x,friends.length===1?W:port?(friends.length===2?46:34):54);if(!f)return false;P.goal={f:f,to:f.fill+.36,t:0,bad:sel!==f.c};P.held=0;return true}
+function aim(x){var f=nearest(x,friends.length===1?W:port?(friends.length===2?46:34):54);if(!f)return false;P.goal={f:f,to:f.fill>.5?1:f.fill+.38,t:0,bad:sel!==f.c};P.held=0;return true}
 function up(){var d=P.down;P.down=P.drag=false;if(d&&state==='play')aim(P.x)}
 
 function paws(f){var up=f.lift>0,s=f.s,hy=up?(f.jb-f.y)-12:f.jb-f.y-7,a=function(d){return up?[d*24*s,hy+3*Math.sin(T*7+d)]:[d*(f.jw+2.5),hy]};w.arms(f,a(-1),a(1))}

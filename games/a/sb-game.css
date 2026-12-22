@@ -461,3 +461,9 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 @media (min-width:900px) and (min-height:521px){.cakeboard{width:min(94%,calc((100svh - 250px)*1.25),880px)}}
 /* r31: dress-up on computers: tools in one row, pictures on their own row, everything visible without scrolling */
 @media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:520px){.play .dock.dress{justify-content:flex-start;gap:10px;padding:10px 6px}.play .dock.dress .later{gap:6px!important}.play .dock.dress .kb{min-width:0;width:calc((100% - 30px)/5);max-width:62px;flex:none;min-height:60px;height:60px;padding:0}.play .dock.dress .wl{display:none}.play .dock.dress .pics{gap:6px;flex:0 0 100%}.play .dock.dress .pics button{width:clamp(56px,min(5.2vw,10.4vh),92px);height:clamp(56px,min(5.2vw,10.4vh),92px)}}
+/* r32: swap button between two games that belong together, and the second name on their tile */
+.pairb{position:absolute;left:10px;top:10px;width:68px;height:68px;border-radius:20px;background:#fff;padding:5px;box-sizing:border-box;box-shadow:0 5px 0 #8b5cf640,0 8px 16px #0002;z-index:4;touch-action:manipulation;transition:transform .15s}
+.pairb svg{width:100%;height:100%;display:block}
+.pairb:active{transform:scale(.92)}
+@media (min-width:900px) and (min-height:520px){.pairb{width:92px;height:92px;left:18px;top:18px;border-radius:26px}}
+.tile .nm small{display:block;font:600 .84rem/1.2 var(--f-head);color:var(--ink2);margin-top:2px}
