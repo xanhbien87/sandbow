@@ -51,7 +51,7 @@
   cv.addEventListener('pointerdown', function (e) { start = SB.pt(cv, e); knife = [start, start]; SB.grab(cv, e); });
   cv.addEventListener('pointermove', function (e) { if (!start) return; var p = SB.pt(cv, e); knife = [start, p];
     if (Math.hypot(p[0] - start[0], p[1] - start[1]) > BH * 0.3) {   /* round 2: any clear swipe (30% of the block) cuts; 2-year-olds rarely swipe straight down the full height */ cut(); start = null; setTimeout(function () { knife = null; }, 120); } });
-  cv.addEventListener('pointerup', function () { if (start && knife && Math.abs(knife[1][1] - knife[0][1]) < 15) cut(); start = null; knife = null; });
+  cv.addEventListener('pointerup', function () { if (start) cut();   /* r31: a tap or any short swipe cuts too */ start = null; knife = null; });
   document.getElementById('newb').onclick = function () { SB.sfx.tap(); newBlock(); };
   function fit() { SB.fit(cv, stage.clientWidth - 24, stage.clientHeight - 24); } addEventListener('resize', fit);
   newBlock(); fit(); tick();

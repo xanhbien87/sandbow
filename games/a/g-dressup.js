@@ -10,9 +10,9 @@
   var tray = document.createElement('div'); tray.className = 'pics'; tray.style.maxWidth = '100%';
   var row = document.createElement('div'); row.className = 'later'; row.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:nowrap;justify-content:center;width:100%';
   row.innerHTML = '<button class="kb needsel" id="bg" aria-label="' + SB.t('bigger') + '">➕</button><button class="kb needsel" id="sm" aria-label="' + SB.t('smaller') + '">➖</button>' +
-    '<button class="kb needsel" id="rm" aria-label="' + SB.t('remove') + '">🗑</button><button class="kb" id="br" aria-pressed="false" aria-label="' + SB.t('sparkle') + '">✨<span class="wl"> ' + SB.t('sparkle') + '</span></button>' +
+    '<button class="kb needsel" id="rm" aria-label="' + SB.t('remove') + '">🗑</button><button class="kb" id="br" aria-pressed="false" aria-label="' + SB.t('sparkle') + '"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M20 6l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" fill="#7C3AED" stroke="#3b2a4a" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#E8408F"/></svg><span class="wl"> ' + SB.t('sparkle') + '</span></button>' +
     '<button class="kb blue" id="ok" aria-label="' + SB.t('done') + '">⭐<span class="wl"> ' + SB.t('done') + '</span></button><div class="pics" id="pics"></div>';
-  dock.appendChild(tray); dock.appendChild(row);
+  dock.classList.add('dress'); dock.appendChild(tray); dock.appendChild(row);
   SB.picker(document.getElementById('pics'), function (p, i) { load(i); });
   function size() { var s = Math.min(stage.clientWidth - 30, stage.clientHeight - 30); var r = pic ? pic.ar || 0.75 : 0.75;
     var w = Math.min(s * r * 1.0, stage.clientWidth - 30), h = w / r; if (h > stage.clientHeight - 30) { h = stage.clientHeight - 30; w = h * r; }
@@ -27,10 +27,18 @@
     sc.style.backgroundImage = 'url(' + C.assets + pic.art + ')'; size(); bx.clearRect(0, 0, brush.width, brush.height);
     SB.select(document.getElementById('pics'), document.getElementById('pics').children[i]);
     tray.innerHTML = ''; (C.stickers[pic.theme] || C.stickers.default).forEach(function (em) { var b = document.createElement('button'); b.type = 'button'; var IMG = /\.webp$/.test(em); if (!IMG) b.textContent = em;
-      b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; if (IMG) b.style.cssText += ';background:#fff url(' + C.assets + em + ') center/78% no-repeat';   /* round 7: own-art stickers cut from our sand paintings */ b.onclick = function () { add(em); SB.reveal(); }; b.setAttribute('aria-label', 'Sticker ' + (tray.children.length + 1)); if (tray.children.length >= 6) b.classList.add('later-x'); tray.appendChild(b); });
+      b.style.cssText = 'font-size:38px;background:#fff;display:grid;place-items:center'; if (IMG) b.style.cssText += ';background:#fff url(' + C.assets + em + ') center/78% no-repeat';   /* round 7: own-art stickers cut from our sand paintings */ b.onclick = function () { if (b._d) { b._d = 0; return; } add(em); SB.reveal(); }; carry(b, em, IMG); b.setAttribute('aria-label', 'Sticker ' + (tray.children.length + 1)); if (tray.children.length >= 6) b.classList.add('later-x'); tray.appendChild(b); });
     SB.say(SB.t('dressHint')); }
-  function add(em) { var s = document.createElement('div'), IMG = /\.webp$/.test(em); s.className = 'st'; if (IMG) s.innerHTML = '<img src="' + C.assets + em + '" alt="" width="64" height="64" draggable="false" style="height:1.25em;width:auto;display:block;pointer-events:none">'; else s.textContent = em;
-    s.style.cssText = 'position:absolute;left:' + (40 + Math.random() * 20) + '%;top:' + (35 + Math.random() * 20) + '%;transform:translate(-50%,-50%);font-size:' + (sc.clientWidth * 0.16) + 'px;font-size:16cqw;line-height:1;cursor:grab;filter:drop-shadow(0 3px 2px #0004);touch-action:none';
+  /* r31: a sticker can also be dragged straight from the tray onto the picture (what most people try first with a mouse) */
+  function carry(b, em, IMG) { b.addEventListener('pointerdown', function (e) { var x0 = e.clientX, y0 = e.clientY, g = null; b._d = 0; if (e.pointerType === 'mouse') e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    function put(ev) { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; }
+    function mv(ev) { if (!g) { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 14) return; b._d = 1; g = document.createElement('div'); var z = Math.round(sc.clientWidth * .24); if (!IMG) g.textContent = em;
+        g.style.cssText = 'position:fixed;z-index:70;pointer-events:none;width:' + z + 'px;height:' + z + 'px;margin:-' + z / 2 + 'px;font-size:' + z * .7 + 'px;line-height:1;display:grid;place-items:center;filter:drop-shadow(0 6px 5px #0004)' + (IMG ? ';background:url(' + C.assets + em + ') center/contain no-repeat' : ''); document.body.appendChild(g); SB.sfx.tap(); } put(ev); }
+    function end(ev) { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', end); b.removeEventListener('pointercancel', end); if (!g) return; g.remove(); setTimeout(function () { b._d = 0; }, 60); if (ev.type !== 'pointerup') return;
+      var r = sc.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 100, y = (ev.clientY - r.top) / r.height * 100; if (x > -8 && x < 108 && y > -8 && y < 108) add(em, Math.max(4, Math.min(96, x)), Math.max(4, Math.min(96, y))); SB.reveal(); }
+    b.addEventListener('pointermove', mv); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); }); }
+  function add(em, px, py) { var s = document.createElement('div'), IMG = /\.webp$/.test(em); s.className = 'st'; if (IMG) s.innerHTML = '<img src="' + C.assets + em + '" alt="" width="64" height="64" draggable="false" style="height:1.25em;width:auto;display:block;pointer-events:none">'; else s.textContent = em;
+    s.style.cssText = 'position:absolute;left:' + (px == null ? 40 + Math.random() * 20 : px) + '%;top:' + (py == null ? 35 + Math.random() * 20 : py) + '%;transform:translate(-50%,-50%);font-size:' + (sc.clientWidth * 0.16) + 'px;font-size:16cqw;line-height:1;cursor:grab;filter:drop-shadow(0 3px 2px #0004);touch-action:none';
     s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Sticker ' + (IMG ? '' : em) + ': arrow keys move it, + and - resize, Delete removes');
     s.addEventListener('focus', function () { pick(s); });
     s.addEventListener('keydown', function (e) { var k = e.key, st = 2, dx = 0, dy = 0;   /* WCAG 2.1.1: everything the finger does, the keyboard does too */

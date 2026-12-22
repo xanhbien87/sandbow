@@ -444,4 +444,4 @@
   addEventListener('resize', fitPlay); addEventListener('orientationchange', fitPlay); })();
 
 /* r25: non-critical visuals (vector icon set, sand-grain burst on tap) live in sb-fx.js, loaded after the page is interactive (keeps the HTML under 100 KB) */
-(function () { var x = document.createElement('script'); x.src = ((window.SBG || {}).assets || '/games/a/') + 'sb-fx.js?v=r25'; x.defer = true; document.head.appendChild(x); })();
+(function () { var x = document.createElement('script'); x.src = ((window.SBG || {}).assets || '/games/a/') + 'sb-fx.js?v=' + ((window.SBG || {}).av || 0); x.defer = true; document.head.appendChild(x); })();

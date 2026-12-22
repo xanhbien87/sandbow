@@ -54,8 +54,9 @@
   }
 
   /* ---- drawing ---- */
-  var LH = function () { return Math.round(Math.max(34, Math.min(54, (innerHeight - 330) / (cap + 1.2)))); };
-  function tubeW() { var per = Math.max(2, Math.min(tubes.length, Math.floor((innerWidth - 30) / 72))); return Math.max(58, Math.min(100, Math.floor((innerWidth - 30) / per) - 14)); }
+  /* r31: tubes grow with the play area (they were tiny on computers) */
+  var LH = function () { return Math.round(Math.max(34, Math.min(tubeW() * .72, (stage.clientHeight - 130) / (cap + .6)))); };
+  function tubeW() { var per = Math.max(2, Math.min(tubes.length, Math.floor((innerWidth - 30) / 72))); return Math.max(58, Math.min(innerWidth > 900 && stage.clientHeight > 420 ? 150 : 104, Math.floor((innerWidth - 30) / per) - 14)); }
   function layer(c, h) {
     var d = document.createElement('i'), col = SB.color(c); d.className = 'ly'; d.style.height = h + 'px'; d.style.backgroundColor = col.hex;
     if (SB.cfg.swatch && SB.cfg.swatch[c]) d.style.backgroundImage = 'url(' + SB.cfg.assets + SB.cfg.swatch[c] + ')'; return d;

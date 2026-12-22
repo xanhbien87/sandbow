@@ -8,6 +8,6 @@
   document.head.appendChild(st); document.querySelector('.play').classList.add('world');
   SB.bubble(SB.t('lanHint'));
   var WORDS = [SB.t('lanDone'), SB.t('lanFill')];   // used by w-lanterns.js: the page keeps only the strings its own scripts name
-  function js(f, next, n) { var s = document.createElement('script'); n = n || 0; s.src = A + f; s.onload = next; s.onerror = function () { s.remove(); if (n++ < 2) setTimeout(function () { js(f, next, n); }, 800); }; document.head.appendChild(s); }
-  js('sb-world.js', function () { js('w-' + GAME + '.js', function () {}); });
+  function js(f, next, n) { var s = document.createElement('script'); n = n || 0; s.src = A + f + '?v=' + (SB.cfg.av || 0); s.onload = next; s.onerror = function () { s.remove(); if (n++ < 2) setTimeout(function () { js(f, next, n); }, 800); }; document.head.appendChild(s); }
+  js('sb-world.js', function () { js('w-' + GAME + '-2.js', function () {}); });
 })();

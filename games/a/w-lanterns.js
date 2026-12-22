@@ -43,7 +43,7 @@ function jarSolid(f,off){for(var y=f.jt;y<=f.jb+2;y++){var h=y<=f.jb?half(f,y):f
 function jar(f,dt){
  if(f.done||state!=='play')return;var n=0,x,y,i,c,bad=0;
  for(y=f.jt;y<f.jb;y++){var h=half(f,y)-.5|0;for(x=f.x-h;x<=f.x+h;x++){i=y*W+x;c=g[i];if(!c||c===SOL)continue;
-  if(c!==f.c){if(vel[i]===0||y>f.jt+8){g[i]=0;bad++;if(R()<.5)puff.push({x:x,y:f.jt-2,vx:(R()-.5)*3.4,vy:-2.1-R()*1.8,l:1.4,c:c,s:1,k:0})}}else n++}}
+  if(c!==f.c){if(vel[i]===0||y>f.jt+8){g[i]=0;bad++;if(R()<.5)w.puff.push({x:x,y:f.jt-2,vx:(R()-.5)*3.4,vy:-2.1-R()*1.8,l:1.4,c:c,s:1,k:0})}}else n++}}
  if(bad){f.badT=(f.badT||0)+bad;if(T-(f.lastBad||-9)>1.1){f.lastBad=T;f.mood='giggle';f.mt=1.1;f.sv-=2.2;giggle(f.k.v);
    var b=bowls.filter(function(b){return b.c===f.c})[0];if(b)b.j=1}}
  f.n=n;f.fill=clamp(n/f.need,0,1);var m=f.fill*10|0;
@@ -66,8 +66,9 @@ function wheelStep(){var w=wheel;if(!w)return;var i,j,x,y,tq=0;
  w.v+=clamp(tq*.00013,-.004,.004);if(Math.abs(w.v)>.03&&R()<.02)pluck(PEN[R()*5|0]+12,.03)}
 function nearest(x,m){var b=null;friends.forEach(function(f){if(!f.done&&Math.abs(f.x-x)<m&&(!b||Math.abs(f.x-x)<Math.abs(b.x-x)))b=f});return b}
 function pour(){
- if(state!=='play')return;
- var on=P.down||P.held>0||P.auto;if(P.auto){if(P.auto.done){P.auto=null;on=P.down||P.held>0}else{P.x=P.auto.x;P.y=P.auto.jt-26}}if(on){
+ if(state!=='play'){P.goal=null;return}
+ var q=P.goal;if(q){q.t+=1/60;if(q.f.done||q.f.fill>=q.to||q.t>(q.bad?1:5))P.goal=q=null;else{P.x=q.f.x;P.y=q.f.jt-26;w.poured=true}}
+ var on=P.down||P.held>0||P.auto||P.goal;if(P.auto){if(P.auto.done){P.auto=null;on=P.down||P.held>0}else{P.x=P.auto.x;P.y=P.auto.jt-26}}if(on){w.poured=true;
   var tx=P.x,ty=P.y,f=nearest(P.x,port?(friends.length===1?60:friends.length===2?46:34):38);
   if(f){ // kind aim: near a lantern the bowl drifts over its mouth and always stays above it
    if(P.y>f.jt-26||!(wheel||bars.length)){tx=lerp(P.x,f.x,.72);ty=Math.min(ty,f.jt-24)}}
@@ -75,19 +76,21 @@ function pour(){
   if(Math.abs(P.bx-tx)+Math.abs(P.by-ty)<14){P.on=Math.min(1,P.on+.12);var n=P.on*8;while(n>R()){drop(P.bx+(R()+R()-1)*3.6,P.by+3+R()*6,sel);n--}}
   if(P.held>0)P.held--;w.idle=0}
  else P.on=Math.max(0,P.on-.2)}
-function pick(b,quiet){sel=b.c;w.idle=0;pluck(COL[b.c].note,.17);if(!quiet)say(COL[b.c].n)}
+function pick(b,quiet){sel=b.c;w.idle=0;w.poured=false;pluck(COL[b.c].note,.17);if(!quiet)say(COL[b.c].n)}
 /* the same game for keyboard, switch and screen-reader players: bowls are buttons, lanterns are buttons that fill by themselves */
 function labels(){if(!w.buttons)return;w.buttons(bowls.map(function(b){return {label:SB.color(COL[b.c].n).name,x:b.x,y:b.y-b.r*.2,r:b.r+6,on:b.c===sel,off:state!=='play',go:function(){pick(b);labels()}}}).concat(friends.map(function(f){return {label:SB.t('lanFill',{c:SB.color(COL[f.c].n).inline}),x:f.x,y:(f.jt+f.jb)/2,r:f.jw+4,off:f.done||state!=='play',go:function(){P.auto=f;P.bx=f.x;P.by=f.jt-40;if(sel!==f.c){P.auto=null;P.x=f.x;P.y=f.jt-26;P.held=40}}}})))}
-function down(x,y){var i,best=null;P.auto=null;
+function down(x,y){var i,best=null;P.auto=null;P.goal=null;
  if(state!=='play'){for(i=0;i<8;i++)fly(x,y);pluck(PEN[R()*8|0]+12,.1);friends.forEach(function(f){if(Math.abs(f.x-x)<30)f.sv-=3});return}
  bowls.forEach(function(b){var d=Math.hypot(b.x-x,(b.y-y)*1.15);if(d<b.r+7&&(!best||d<best.d))best={b:b,d:d}});
  if(best){pick(best.b);labels();P.drag=true;P.x=x;P.y=y;P.bx=best.b.x;P.by=best.b.y-10;P.sx=x;P.sy=y;return}
  for(i=0;i<friends.length;i++){var f=friends[i];if(Math.abs(x-f.x)<24*f.s&&y>f.jb+4&&y<f.y+4){f.sv-=3.4;f.mood='giggle';f.mt=.9;giggle(f.k.v);if(f.done)return}}
  if(wheel&&Math.hypot(x-wheel.x,y-wheel.y)<wheel.r+4)wheel.v+=.06*(x<wheel.x?-1:1);
  bars.forEach(function(b,i){if(Math.hypot(b.x-x,b.y-y)<18)hit(i+1)});
- P.down=true;P.held=26;P.x=x;P.y=y;if(P.by<0||P.on<=0){P.bx=x;P.by=y-30}}
+ P.down=true;P.goal=null;P.held=26;P.x=x;P.y=y;if(P.by<0||P.on<=0){P.bx=x;P.by=y-30}}
 function move(x,y){if(P.drag&&Math.hypot(x-P.sx,y-P.sy)>12){P.drag=false;P.down=true}if(P.down||P.drag){P.x=x;P.y=y}}
-function up(){P.down=P.drag=false}
+/* r31: one tap or a quick drag-and-drop is enough. The bowl stays over the lantern and pours a good third by itself; holding still pours as long as the finger stays */
+function aim(x){var f=nearest(x,friends.length===1?W:port?(friends.length===2?46:34):54);if(!f)return false;P.goal={f:f,to:f.fill+.36,t:0,bad:sel!==f.c};P.held=0;return true}
+function up(){var d=P.down;P.down=P.drag=false;if(d&&state==='play')aim(P.x)}
 
 function paws(f){var up=f.lift>0,s=f.s,hy=up?(f.jb-f.y)-12:f.jb-f.y-7,a=function(d){return up?[d*24*s,hy+3*Math.sin(T*7+d)]:[d*(f.jw+2.5),hy]};w.arms(f,a(-1),a(1))}
 function jarPath(f,c,y0){c.beginPath();var y,s=[];for(y=f.jt;y<=f.jb;y+=2)s.push([half(f,y)+1,y]);s.push([half(f,f.jb-.5)+1,f.jb+1]);s.forEach(function(p){c.lineTo(f.x+p[0],p[1])});for(y=s.length-1;y>=0;y--)c.lineTo(f.x-s[y][0],s[y][1]);c.closePath()}
@@ -113,15 +116,15 @@ function shine(){if(w.night>0)sky.forEach(function(s,i){lantern(s.x*W+Math.sin(T
  X.save();X.globalCompositeOperation='lighter';friends.forEach(function(f){if(f.lit>0&&!f.lift)glow(f.x,(f.jt+f.jb)/2,58*f.s,COL[f.c].c,.55*dark*dark*f.lit)});X.restore();
  friends.forEach(function(f){if(f.lift>0)lantern(f.x+f.dx,(f.jt+f.jb)/2-f.lift,lerp(1.75*f.s,.42,ease(f.lift/(H*.8))),f.c,1)})}
 function dock(){var i;
- var hide=ease(state==='play'?0:st*1.5);if(hide<1){X.save();X.translate(0,hide*90);bowls.forEach(function(b){var on=b.c===sel&&(P.down||P.held>0||P.auto||P.drag),up=b.c===sel?1:0,y=b.y-b.u*3.4-Math.abs(Math.sin(b.j*9))*b.j*7;
+ var hide=ease(state==='play'?0:st*1.5);if(hide<1){X.save();X.translate(0,hide*90);bowls.forEach(function(b){var on=b.c===sel&&(P.down||P.held>0||P.auto||P.goal||P.drag),up=b.c===sel?1:0,y=b.y-b.u*3.4-Math.abs(Math.sin(b.j*9))*b.j*7;
    if(b.c===sel){X.fillStyle='rgba(255,255,255,'+(.5+.12*Math.sin(T*4))+')';X.beginPath();X.ellipse(b.x,b.y-b.r*.1,b.r*1.17,b.r*1.08,0,0,TAU);X.fill()}
    if(on){X.globalAlpha=.32;bowl(b.x,b.y,b.r,b.c,0);X.globalAlpha=1}else bowl(b.x,y,b.r*(1+.04*b.u),b.c,0)});X.restore()}
- if(state==='play'&&(P.down||P.held>0||P.auto||P.drag||P.on>0))bowl(P.bx+10,P.by-7,port?17:15,sel,P.drag?0:-.85*Math.max(.35,P.on),true);
+ if(state==='play'&&(P.down||P.held>0||P.auto||P.goal||P.drag||P.on>0))bowl(P.bx+10,P.by-7,port?17:15,sel,P.drag?0:-.85*Math.max(.35,P.on),true);
  // quiet help: a ghost hand shows the move, never a text
- if(state==='play'&&w.idle>(w.touched?9:2.6)){var tg=friends.filter(function(f){return !f.done})[0],sb=tg&&bowls.filter(function(b){return b.c===tg.c})[0];if(tg&&sb){var ph=((w.idle-(w.touched?9:2.6))%3.4)/3.4,e=ease(ph/.45),hx=lerp(sb.x,tg.x,e),hy=lerp(sb.y,tg.jt-20,e),al=clamp(ph*8,0,1)*clamp((1-ph)*5,0,1)*.95;X.save();X.globalAlpha=al;bowl(hx+10,hy-7,14,tg.c,ph>.45?-1.05*ease((ph-.45)*7):0,true);
+ var wt=w.touched?(w.poured?5:2.2):1.6;if(state==='play'&&w.idle>wt){var tg=friends.filter(function(f){return !f.done})[0],sb=tg&&bowls.filter(function(b){return b.c===tg.c})[0];if(tg&&sb){var ph=((w.idle-wt)%3.4)/3.4,e=ease(ph/.45),hx=lerp(sb.x,tg.x,e),hy=lerp(sb.y,tg.jt-20,e),al=clamp(ph*8,0,1)*clamp((1-ph)*5,0,1)*.95;X.save();X.globalAlpha=al;bowl(hx+10,hy-7,14,tg.c,ph>.45?-1.05*ease((ph-.45)*7):0,true);
    if(ph>.5)for(i=0;i<16;i++){X.fillStyle=rgb(COL[tg.c].c);X.beginPath();X.arc(hx+Math.sin(i*7)*3,hy+((T*60+i*4)%24),.9,0,TAU);X.fill()}hand(hx+4,hy+6);X.restore();if(sel!==tg.c)sb.j=Math.max(sb.j,.0)}}
 }
-function tick(dt){T=w.T;dark=w.dark;st+=dt;pour();wheelStep();var on=P.down||P.held>0||P.auto;
+function tick(dt){T=w.T;dark=w.dark;st+=dt;pour();wheelStep();var on=P.down||P.held>0||P.auto||P.goal;
  friends.forEach(function(f){jar(f,dt);w.friendTick(f,dt,on?clamp((P.bx-f.x)/50,-1,1):null,-1);f.party=state==='night';f.lit=f.done?Math.min(1,f.lit+dt*1.4):0;f.lid=f.done?Math.min(1,(f.lid||0)+dt*2.6):0});
  bowls.forEach(function(b){b.u=lerp(b.u||0,b.c===sel?1:0,.2);b.j=Math.max(0,b.j-dt*.9)});bars.forEach(function(b){b.w*=.92});
  flowers.forEach(function(q){q.t+=dt*1.3});

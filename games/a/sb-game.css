@@ -369,7 +369,7 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
   .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw){flex-direction:row}
   .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock{flex-direction:column;flex-wrap:nowrap;justify-content:safe center;align-items:center;width:clamp(260px,24vw,400px);max-width:none;flex:none;overflow-y:auto;gap:14px;padding:14px}
   .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock>*{max-width:100%;flex:none}
-  .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock .later{flex-wrap:wrap;justify-content:center}
+  .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock .later{flex-wrap:wrap!important;justify-content:center!important}
   .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock .meter{flex:none;width:100%;max-width:none}
   .play:has(#dock .pics, #dock .pal, #dock .sw ~ .sw) .dock .pics{flex-wrap:wrap;justify-content:center;overflow:visible;scroll-snap-type:none}
   .play:has(#dock .pal) .dock .pal{flex-wrap:wrap!important;justify-content:center;max-width:100%}
@@ -457,3 +457,7 @@ footer p a{display:inline-block;padding:8px 2px;min-height:24px}
 /* r28 picture buttons: the drawing fills the button (the cake shapes were about 24 px wide in a 64 px button) */
 #dock.cake .kb.shape{padding:0;width:76px;min-width:76px;height:76px;display:grid;place-items:center}#dock.cake .kb.shape svg.mini{width:72px;height:58px}
 #dock.cake .kb.ok{font-size:2rem;line-height:1}
+/* r31: letters, numbers, cake and party boards fill the play area on computers (they stopped at 420 px) */
+@media (min-width:900px) and (min-height:521px){.cakeboard{width:min(94%,calc((100svh - 250px)*1.25),880px)}}
+/* r31: dress-up on computers: tools in one row, pictures on their own row, everything visible without scrolling */
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:520px){.play .dock.dress{justify-content:flex-start;gap:10px;padding:10px 6px}.play .dock.dress .later{gap:6px!important}.play .dock.dress .kb{min-width:0;width:calc((100% - 30px)/5);max-width:62px;flex:none;min-height:60px;height:60px;padding:0}.play .dock.dress .wl{display:none}.play .dock.dress .pics{gap:6px;flex:0 0 100%}.play .dock.dress .pics button{width:clamp(56px,min(5.2vw,10.4vh),92px);height:clamp(56px,min(5.2vw,10.4vh),92px)}}
