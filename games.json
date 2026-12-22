@@ -1,6 +1,6 @@
 {
- "version": "6d351a9ae0",
- "built": "2026-12-21",
+ "version": "f34ec7ca07",
+ "built": "2026-12-22",
  "hub": {
   "en": "/games/",
   "es": "/es/juegos/",
@@ -458,6 +458,36 @@
      "indexable": true
     }
    }
+  },
+  "lanterns": {
+   "emoji": "🏮",
+   "pages": {
+    "en": {
+     "url": "/games/sand-lanterns/",
+     "name": "Sand lanterns",
+     "indexable": true
+    },
+    "es": {
+     "url": "/es/juegos/faroles-de-arena/",
+     "name": "Faroles de arena",
+     "indexable": true
+    },
+    "pt-br": {
+     "url": "/pt-br/jogos/lanternas-de-areia/",
+     "name": "Lanternas de areia",
+     "indexable": true
+    },
+    "de": {
+     "url": "/de/spiele/sandlaternen/",
+     "name": "Sandlaternen",
+     "indexable": true
+    },
+    "fr": {
+     "url": "/fr/jeux/lanternes-de-sable/",
+     "name": "Lanternes de sable",
+     "indexable": true
+    }
+   }
   }
  },
  "episodes": {
@@ -473,7 +503,7 @@
   },
   "gingerbread-man": {
    "sand_game": false,
-   "line_regions": 19,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -482,7 +512,7 @@
   },
   "prince-and-princess": {
    "sand_game": false,
-   "line_regions": 16,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -491,7 +521,7 @@
   },
   "reindeer": {
    "sand_game": false,
-   "line_regions": 24,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -500,7 +530,7 @@
   },
   "santa-and-presents": {
    "sand_game": false,
-   "line_regions": 21,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -529,7 +559,7 @@
   },
   "big-house": {
    "sand_game": false,
-   "line_regions": 15,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -538,7 +568,7 @@
   },
   "birthday-cake": {
    "sand_game": false,
-   "line_regions": 18,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -547,7 +577,7 @@
   },
   "blue-christmas-tree": {
    "sand_game": false,
-   "line_regions": 18,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -556,7 +586,7 @@
   },
   "burger-and-snacks": {
    "sand_game": false,
-   "line_regions": 21,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -565,7 +595,7 @@
   },
   "candy-canes": {
    "sand_game": false,
-   "line_regions": 27,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -574,7 +604,7 @@
   },
   "castle-and-unicorn": {
    "sand_game": false,
-   "line_regions": 16,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -583,7 +613,7 @@
   },
   "cat-and-hippo-doctors": {
    "sand_game": false,
-   "line_regions": 17,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -592,7 +622,7 @@
   },
   "cat-and-rabbit": {
    "sand_game": false,
-   "line_regions": 21,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -601,7 +631,7 @@
   },
   "caterpillar": {
    "sand_game": false,
-   "line_regions": 20,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -610,7 +640,7 @@
   },
   "christmas-icons": {
    "sand_game": false,
-   "line_regions": 15,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -629,7 +659,7 @@
   },
   "christmas-tree-star": {
    "sand_game": false,
-   "line_regions": 21,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -638,7 +668,7 @@
   },
   "cotton-candy": {
    "sand_game": false,
-   "line_regions": 16,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -647,7 +677,7 @@
   },
   "crab": {
    "sand_game": false,
-   "line_regions": 20,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -696,7 +726,7 @@
   },
   "gingerbread-baker": {
    "sand_game": false,
-   "line_regions": 19,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -705,7 +735,7 @@
   },
   "gingerbread-house": {
    "sand_game": false,
-   "line_regions": 9,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -714,7 +744,7 @@
   },
   "happy-christmas-tree": {
    "sand_game": false,
-   "line_regions": 20,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -723,7 +753,7 @@
   },
   "mushroom-house": {
    "sand_game": false,
-   "line_regions": 10,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -752,7 +782,7 @@
   },
   "ride-on-car": {
    "sand_game": false,
-   "line_regions": 13,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -761,7 +791,7 @@
   },
   "santa-waving": {
    "sand_game": false,
-   "line_regions": 24,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -770,7 +800,7 @@
   },
   "santa-with-gift-bag": {
    "sand_game": false,
-   "line_regions": 27,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -779,7 +809,7 @@
   },
   "sea-animals": {
    "sand_game": false,
-   "line_regions": 18,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -788,7 +818,7 @@
   },
   "snowman-red-hat": {
    "sand_game": false,
-   "line_regions": 11,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -797,7 +827,7 @@
   },
   "snowy-house-and-snowman": {
    "sand_game": false,
-   "line_regions": 15,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -806,7 +836,7 @@
   },
   "strawberry-cake": {
    "sand_game": false,
-   "line_regions": 34,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -815,7 +845,7 @@
   },
   "submarine-and-whale": {
    "sand_game": false,
-   "line_regions": 17,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -834,7 +864,7 @@
   },
   "unicorn-birthday": {
    "sand_game": false,
-   "line_regions": 27,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
@@ -843,7 +873,7 @@
   },
   "yellow-bus": {
    "sand_game": false,
-   "line_regions": 25,
+   "line_regions": 0,
    "play": [
     "/games/dress-up/",
     "/games/peel-and-reveal/",
