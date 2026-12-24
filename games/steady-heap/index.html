@@ -862,8 +862,9 @@ window.SBK2 = function (O) {
     var z0 = B.w / L.RONG, lo, hi, zt = 1, ct = G0, vis, k;
     if (!K.S.land && !EM && !K.em()) { lo = min(s.vx, s.x - HK); hi = max(s.vx, s.x + HK); if (s.sap !== null) { lo = min(lo, s.sap); hi = max(hi, s.sap); }
       zt = max(1, min(PHONG_TO, (B.w - 2 * LE) / (z0 * (hi - lo)))); vis = L.RONG / zt; ct = max(vis / 2, min(L.RONG - vis / 2, (lo + hi) / 2)); }
-    k = dt < 0 ? 1 : min(1, dt / 240); CAM.zm += (zt - CAM.zm) * k; CAM.cx += (ct - CAM.cx) * k;
+    k = dt < 0 || Q_NG !== K.S.land || Q_W !== B.w ? 1 : min(1, dt / 240); CAM.zm += (zt - CAM.zm) * k; CAM.cx += (ct - CAM.cx) * k; Q_NG = K.S.land; Q_W = B.w;
   }
+  var Q_NG = null, Q_W = 0;   /* 4b: khổ lúc máy quay được tính lần cuối */
   function cam(K, B) { var ng = K.S.land; CAM.z = B.w / L.RONG * CAM.zm; CAM.zy = CAM.z * 1.5; CAM.bx = B.x + B.w / 2 - CAM.cx * CAM.z; CAM.yk = B.y + B.h - (ng ? 92 : max(180, B.h * 0.2)); CAM.yv = ng ? B.y + 178 : max(B.y + 200, CAM.yk - 0.92 * B.w); return CAM; }
   function hat_do(x, y, vx) { var i = (ro++ % 96) * 4; RO[i] = x; RO[i + 1] = y; RO[i + 2] = vx; RO[i + 3] = -0.12 * random(); }
   function voi(g, T, x, y, mo, a) {   /* phễu: miệng ở (x, y) */
@@ -920,6 +921,7 @@ window.SBK2 = function (O) {
       else if (ten === 'cat') { K.su('clear', q(c.X(s.x), c.yk - 60)); K.meta.gain(2, 'bank'); SBC.ev('heap.bank', { n: s.lan }); K.su('coin', q(c.X(s.x), c.yk - 120), 0, true); K.fx.burst('star', c.X(s.x), c.yk - 60, { col: [SANG, CAT, '#fff'], k: 1.4 }); K.fx.text('BANKED +' + round(100 * L.CAT) + '%', c.X(s.x), c.yk - 170, { size: 42, col: K.skin.t.tot }); hp.fill(0); }
     },
     ve: (K, s, g, B) => {
+      if (K.S.land) { CAM.zm = 1; CAM.cx = G0; Q_NG = true; Q_W = B.w; } else if (Q_NG !== false || Q_W !== B.w) quay(K, s, B, -1);   /* 4b: trang mở ở thẻ nền hay đổi khổ lúc game đứng thì máy quay tính lại ngay lúc vẽ; trước đây cảnh giữ độ phóng và tâm của khổ cũ, dạt sang trái sau thẻ Paused */
       var c = cam(K, B), SKN = K.skin, T = SKN.t, z = c.z, zy = c.zy, yk = c.yk, yv = c.yv, x0 = c.X(s.x - HK), w = L.KHAY * z, cw = DX * z, age = K.age, i, j, x, y, u, d, k, m, lip = zy, day = B.y + B.h + 40,
         gx = B.x + B.w - 30, gy0 = yv + 30, gh2 = yk - 40 - gy0, v;
       mau(K, g);
