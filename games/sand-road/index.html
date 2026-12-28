@@ -2444,4 +2444,20 @@ C.probe.set({ stage: S, feel: feel, help: help, scenes: scenes, hands: hands, ke
 scenes.to('choi', { id: saved.now });
 C.loop.start();
 </script>
+<script>(function () {
+/* 28/12/2026: phones only let a page make sound after a quick TAP, and iPhones not even after a long drag. So a game that starts with a drag opens with one big Play button. Touch screens only. */
+if (!(navigator.maxTouchPoints > 0) || !matchMedia('(any-pointer:coarse)').matches || document.getElementById('sbTap')) return;
+var L = { en: 'Play', es: 'Jugar', pt: 'Jogar', de: 'Spielen', fr: 'Jouer' }, s = document.createElement('style'), b = document.createElement('button'), n = 0, gone = false;
+s.textContent = '#sbTap{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;margin:0;padding:0;border:0;background:radial-gradient(circle,rgba(42,34,51,.38),rgba(42,34,51,0) 68%);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:opacity .22s}#sbTap.go{opacity:0}#sbTap i{display:flex;align-items:center;justify-content:center;width:min(38vmin,190px);height:min(38vmin,190px);border-radius:50%;background:#FFCB2E;border:6px solid #fff;box-shadow:0 8px 0 #C98A00,0 18px 40px rgba(42,34,51,.35);animation:sbTap 1.5s ease-in-out infinite}#sbTap:active i{transform:translateY(6px);box-shadow:0 2px 0 #C98A00;animation:none}#sbTap svg{width:52%;height:52%;margin-left:9%}@keyframes sbTap{50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){#sbTap i{animation:none}}';
+b.id = 'sbTap'; b.type = 'button'; b.setAttribute('aria-label', L[(document.documentElement.lang || 'en').slice(0, 2)] || L.en);
+b.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 7v34l29-17z" fill="#2A2233" stroke="#2A2233" stroke-width="6" stroke-linejoin="round"/></svg></i>';
+function go() { if (gone) return; gone = true; b.className = 'go'; setTimeout(function () { b.remove(); try { if (window.SB && SB.showHand) SB.showHand(); } catch (e) {} }, 300); }
+b.addEventListener('click', go);
+/* the tap is read here and not left to click, which may not come. A drag is not a tap: ask once more, then let the child in anyway, so nobody gets stuck */
+var x, y, far;
+b.addEventListener('pointerdown', function (e) { x = e.clientX; y = e.clientY; far = false; });
+b.addEventListener('pointermove', function (e) { if (Math.hypot(e.clientX - x, e.clientY - y) > 24) far = true; });
+b.addEventListener('pointerup', function () { if (!far || ++n > 1) go(); });
+document.head.appendChild(s); document.body.appendChild(b);
+})();</script>
 </body></html>
